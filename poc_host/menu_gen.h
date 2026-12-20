@@ -1,0 +1,71 @@
+// Declarations for locally generated lifted-code translation unit.
+// Generated headers themselves stay in hidden_local and are never
+// distributed; tools/build_harness.py assembles them into one TU so
+// host/runtime edits relink without recompiling lifted code.
+#pragma once
+#include "lift_runtime.h"
+int sec5slice_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec6_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec7_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec8_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec9_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec10_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec16_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec17_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec18_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec19_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec20_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec21_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec22_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec23_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec24_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec25_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec26_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec12_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec13_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec14_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec15_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec11_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec27_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec29_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec30_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec31_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec32_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec33_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec43_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec48_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec54_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec1_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec2_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec4_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec3_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec28_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec34_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec35_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec36_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec44_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec45_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec49_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec50_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec51_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec52_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec53_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec55_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec56_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec63_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec64_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int sec65_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int resident_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int res_0_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int res_21_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int res_84_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int res_101_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int res_13f_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int res_676_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int res_1a3_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int res_7f7_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int res_7dd_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int res_be7_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int res_b95_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int res_1a80_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
+int res_16e_run(Cpu&, Mem&, Hle&, uint32_t, std::string&);
