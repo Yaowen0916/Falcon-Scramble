@@ -1,0 +1,33 @@
+--- orig/selftest_menu_host.cpp	2026-12-20 23:17:00.342447951 +0000
++++ /home/hatch/workspace/proactivity/falcon-flight-instant54-20261219/tools/selftest_menu_host.cpp	2026-12-20 23:17:21.447155541 +0000
+@@ -138,7 +138,7 @@
+     ok(42); assert(host.embedded_palette_calls == 1);
+ 
+     // flight-slice slots: 16/20/21 1bpp, 25 transparent chunky,
+-    // 31 draw-page index, 56/57 dash, 73/74 horizon record-only
++    // 31 draw-page index, 56/57 dash, 73/74 horizon spans
+     c.ds = 0x6100; c.si = 0x300; c.bx = 10; c.di = 30; c.al = 55;
+     m.w2(c.ds, 0x300, 8); m.w2(c.ds, 0x302, 1); m.w1(c.ds, 0x304, 0x81);
+     ok(16);
+@@ -156,9 +156,19 @@
+     c.al = 4; c.ah = 2; ok(56);
+     assert(host.dash_on == 4 && host.dash_off == 2);
+     ok(57); assert(host.dash_on == 6 && host.dash_off == 3);
+-    c.di = 100; ok(73); ok(74);
++    c.di = 100; ok(73);
++    assert(c.di == 8000 && c.bx == 80);  // row offset + stride
++    // span list: count=2, (10,19,200), (30,30,201) on row 100
++    c.ds = 0x6100; c.si = 0x320;
++    m.w2(c.ds, 0x320, 2);
++    m.w2(c.ds, 0x322, 10); m.w2(c.ds, 0x324, 19); m.w2(c.ds, 0x326, 200);
++    m.w2(c.ds, 0x328, 30); m.w2(c.ds, 0x32a, 30); m.w2(c.ds, 0x32c, 201);
++    ok(74);
+     assert(host.horizon_span_calls == 2 && host.horizon_span_y == 100);
+-    checks += 8;
++    assert(host.page_a.get(10, 100) == 200 && host.page_a.get(19, 100) == 200);
++    assert(host.page_a.get(20, 100) != 200 && host.page_a.get(30, 100) == 201);
++    assert(host.horizon_pixels == 11 && c.si == 0x32e && c.cx == 0);
++    checks += 12;
+ 
+     // honest failure for unimplemented slots
+     for (int slot : {45, 50, 59, 99}) {  // 12 implemented Instant27

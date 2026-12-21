@@ -1,0 +1,21 @@
+--- orig/menu_harness.cpp	2026-12-20 23:17:08.904678829 +0000
++++ /home/hatch/workspace/proactivity/falcon-flight-instant54-20261219/tools/menu_harness.cpp	2026-12-20 23:17:08.926776552 +0000
+@@ -440,6 +440,18 @@
+                fnv(rt.driver.page_a.px.data(), rt.driver.page_a.px.size()),
+                fnv(rt.driver.page_b.px.data(), rt.driver.page_b.px.size()),
+                rt.driver.flips, rt.driver.transitions);
++        printf("HORIZON109 rows=%ld spans=%ld pixels=%ld abcd=%ld clipped=%ld x=%d..%d y=%d..%d color=%d..%d\n",
++               rt.driver.horizon_rows, rt.driver.horizon_spans,
++               rt.driver.horizon_pixels, rt.driver.horizon_abcd_spans,
++               rt.driver.horizon_clipped_spans, rt.driver.horizon_min_x,
++               rt.driver.horizon_max_x, rt.driver.horizon_min_y,
++               rt.driver.horizon_max_y, rt.driver.horizon_color_min,
++               rt.driver.horizon_color_max);
++        printf("HORIZON109COLORS");
++        for (int i = 0; i < 256; i++)
++            if (rt.driver.horizon_color_hist[i])
++                printf(" %d:%ld", i, rt.driver.horizon_color_hist[i]);
++        printf("\n");
+         size_t cov_n = 0;
+         for (uint8_t b : h.covered_bitmap) cov_n += b;
+         printf("COVERED %zu\n", cov_n);

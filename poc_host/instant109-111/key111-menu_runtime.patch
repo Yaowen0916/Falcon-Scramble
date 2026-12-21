@@ -1,0 +1,89 @@
+--- /tmp/f110/tools2/menu_runtime.h	2026-12-20 23:36:46.923600277 +0000
++++ /tmp/f111/tools/menu_runtime.h	2026-12-21 00:11:19.322970880 +0000
+@@ -2198,7 +2198,7 @@
+                     // Angle unit: 0x4000 = full circle.
+                     uint16_t att110_old76 = 0, att110_old78 = 0;
+                     int att110_phase = -1;
+-                    if (getenv("FALCON_ATT110")) {
++                    if (getenv("FALCON_ATT110") && !getenv("FALCON_KEY111")) {
+                         static const int ph[9][2] = {
+                             {0,0},{0,0x400},{0,-0x400},{0,0x800},
+                             {0,-0x800},{0x400,0},{-0x400,0},
+@@ -2312,6 +2312,25 @@
+                     if (getenv("FALCON_ATT110")) {
+                         uint16_t dg110 = (uint16_t)(0x6ae3 + kBase);
+                         uint16_t rs110 = (uint16_t)(0x0F54 + kBase);
++                        if (getenv("FALCON_KEY111") && hz_calls % 20 == 0)
++                            fprintf(stderr,
++                              "KEY111 tick=%u call=%d yaw=%d pitch=%d roll=%d ds2c=%d %d %d axis=%d %d %d %d ctrl=%d %d thr41b=%u view=%04x kb9=%02x kb1=%02x\n",
++                              tick_count, hz_calls,
++                              (int)(int16_t)m.r2(dg110, 0x3874),
++                              (int)(int16_t)m.r2(dg110, 0x3876),
++                              (int)(int16_t)m.r2(dg110, 0x3878),
++                              (int)(int16_t)m.r2(s_ds, 0x2c),
++                              (int)(int16_t)m.r2(s_ds, 0x2e),
++                              (int)(int16_t)m.r2(s_ds, 0x30),
++                              (int)(int16_t)m.r2(rs110, 0x2b7e),
++                              (int)(int16_t)m.r2(rs110, 0x2b80),
++                              (int)(int16_t)m.r2(rs110, 0x2b82),
++                              (int)(int16_t)m.r2(rs110, 0x2b84),
++                              (int)(int16_t)m.r2(rs110, 0x2b76),
++                              (int)(int16_t)m.r2(rs110, 0x2b78),
++                              (unsigned)m.r1(s_ds, 0x41b),
++                              m.r2(rs110, 0x35f8),
++                              m.r1(rs110, 0x5c07), m.r1(rs110, 0x5bff));
+                         fprintf(stderr,
+                           "ATT110 tick=%u call=%d phase=%d yaw=%d pitch=%d roll=%d nat76=%d nat78=%d ee4=%d,%d ee8=%d,%d cam3452=%d %d %d %d %d %d %d %d view=%04x obj=%04x:%04x caller_ds=%04x ds2c=%d %d %d\n",
+                           tick_count, hz_calls, att110_phase,
+@@ -2357,8 +2376,10 @@
+                               (int)(int16_t)m.r2(dg110,0x3888),
+                               (int)(int16_t)m.r2(dg110,0x388a),
+                               m.r2(s_ds,0x45e), m.r2(s_ds,0x460));
+-                        m.w2(dg110, 0x3876, att110_old76);
+-                        m.w2(dg110, 0x3878, att110_old78);
++                        if (!getenv("FALCON_KEY111")) {
++                            m.w2(dg110, 0x3876, att110_old76);
++                            m.w2(dg110, 0x3878, att110_old78);
++                        }
+                     }
+                     int s74_1 = 0;
+                     for (int s : driver.call_sequence) if (s == 74) s74_1++;
+@@ -2967,6 +2988,38 @@
+             // this a cli wait-for-button-release loop freezes the
+             // script timeline and the release never arrives.
+             tick_count++;
++            // Instant111: per-tick keyboard bitmap model.
++            // IRQ9 in flight points at unlifted link segment
++            // 0xf21:0x210d and host drops it; write resident
++            // bitmap cs:0x5bfe + latch cs:0x5bf3 exactly as
++            // handler 0x5c1a would, every host tick, in
++            // windows in the flight burst: left, right, up,
++            // down, '+' throttle, '-'; latch written once on
++            // the first tick, bitmap held for the window.
++            if (getenv("FALCON_KEY111")) {
++                uint16_t rs111 = (uint16_t)(0x0F54 + kBase);
++                struct KW111 { uint32_t a, b; int scan; };
++                static const KW111 kw111[6] = {
++                    {30200,30250,75},{30260,30310,77},
++                    {30320,30370,72},{30380,30430,80},
++                    {30440,30490,13},{30500,30530,12}};
++                static const uint8_t mask111[8] =
++                    {0x80,0x40,0x20,0x10,0x08,0x04,0x02,0x01};
++                for (auto& w : kw111) {
++                    int idx = (w.scan - 1) >> 3;
++                    uint8_t bit = mask111[(w.scan - 1) & 7];
++                    if (tick_count >= w.a && tick_count < w.b) {
++                        m.w1(rs111, (uint16_t)(0x5bfe + idx),
++                             m.r1(rs111, (uint16_t)(0x5bfe + idx)) | bit);
++                        if (tick_count == w.a)
++                            m.w1(rs111, (uint16_t)(0x5bf3 + idx),
++                                 m.r1(rs111, (uint16_t)(0x5bf3 + idx)) | bit);
++                    } else if (tick_count >= w.b) {
++                        m.w1(rs111, (uint16_t)(0x5bfe + idx),
++                             m.r1(rs111, (uint16_t)(0x5bfe + idx)) & ~bit);
++                    }
++                }
++            }
+             if (getenv("FALCON_TICK_PC_WATCH") &&
+                 tick_count >= (uint32_t)atoi(getenv("FALCON_TICK_PC_WATCH")))
+                 fprintf(stderr,

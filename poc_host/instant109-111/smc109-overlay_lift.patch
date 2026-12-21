@@ -1,0 +1,19 @@
+--- orig/overlay_lift.py	2026-12-20 23:17:00.342298176 +0000
++++ /home/hatch/workspace/proactivity/falcon-flight-instant54-20261219/tools/overlay_lift.py	2026-12-20 23:22:23.423239590 +0000
+@@ -499,6 +499,16 @@
+         # the file, runtime value adds the load base delta
+         if len(op) > 2 and op[2] in RELOC_OFFS:
+             return f'(uint16_t)(0x{v:X} + h.base_delta())'
++        # Instant109: 0xABCD is the game's self-modifying-code
++        # placeholder immediate (polygon clip/edge walker, painter).
++        # The running code patches the operand word in memory before
++        # executing the instruction, so read it back from c.cs at
++        # runtime instead of baking the placeholder.  c.ip has
++        # already been set to the next instruction (alias-adjusted),
++        # so the operand sits a fixed distance behind it.
++        if v == 0xABCD and width == 16 and len(op) > 2 and op[2] >= 0:
++            back = ins.pc + ins.length - op[2]
++            return f'm.r2(c.cs, (uint16_t)(c.ip - {back}))'
+         return f'0x{v:X}'
+     seg, ea = _ea(ins, op)
+     return f'm.r{width // 8}(c.{seg}, {ea})'

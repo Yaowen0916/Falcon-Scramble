@@ -1,0 +1,142 @@
+--- orig/falcon_menu_host.h	2026-12-20 23:17:00.341055219 +0000
++++ /home/hatch/workspace/proactivity/falcon-flight-instant54-20261219/tools/falcon_menu_host.h	2026-12-20 23:20:25.321060192 +0000
+@@ -141,6 +141,13 @@
+     bool image_palette_valid = false;
+     int embedded_palette_calls = 0;  // slot 42 record-only
+     int horizon_span_calls = 0;
++    // Instant109: slot73/74 span drawing statistics.
++    long horizon_rows = 0, horizon_spans = 0, horizon_pixels = 0;
++    long horizon_abcd_spans = 0, horizon_clipped_spans = 0;
++    int horizon_min_x = 9999, horizon_max_x = -9999;
++    int horizon_min_y = 9999, horizon_max_y = -9999;
++    int horizon_color_min = 999, horizon_color_max = -1;
++    long horizon_color_hist[256] = {};
+     int stream_begin_calls = 0;
+     int text_mode_calls = 0;      // slot 26 set_text_mode
+     int horizon_span_y = 0;
+@@ -641,29 +648,108 @@
+                   // mode; parameters are not a draw contract.
+             text_mode_calls++;
+             return true;
+-        case 73:  // begin_horizon_spans di=y (trace-proven entry;
+-                  // span-list pixel format is presentation work,
+-                  // recorded only, pixels not claimed)
++        case 73: {  // begin_horizon_spans di=y -> di=y*80, bx=80
++                    // (VGRAPH entry73 body: row table y*80, bx=0x50,
++                    // es=draw page seg; Instant109 body-proven).
+             horizon_span_y = (int16_t)c.di;
+             horizon_span_calls++;
+-            static int span108_begin = 0; span108_begin++;
+-            if (getenv("FALCON_SPAN108") && span108_begin <= 6)
+-                fprintf(stderr, "SPAN108 begin y=%d ax=%04x bx=%04x cx=%04x dx=%04x si=%04x di=%04x ds=%04x es=%04x\n",
+-                        horizon_span_y, c.ax, c.bx, c.cx, c.dx,
+-                        c.si, c.di, c.ds, c.es);
++            if (getenv("FALCON_SPAN109")) {
++                static int b109 = 0; b109++;
++                if (b109 <= 8)
++                    fprintf(stderr, "SPAN109 begin y=%d bx_in=%04x cs=%04x smc3c1=%04x 3d4=%04x 3d8=%04x 3e4=%04x 3ea=%02x 278=%02x\n",
++                            horizon_span_y, c.bx, c.cs,
++                            m.r2(c.cs, 0x3c1), m.r2(c.cs, 0x3d4),
++                            m.r2(c.cs, 0x3d8), m.r2(c.cs, 0x3e4),
++                            m.r1(c.cs, 0x3ea), m.r1(c.cs, 0x278));
++                if (b109 <= 2) {
++                    uint16_t base = m.r2(c.ds, 0xeba);
++                    fprintf(stderr, "SPAN109 edge ds=%04x base=%04x cs3e=%04x cs40=%04x cs62=%04x cs64=%04x cs66=%04x cs68=%04x cs80=%02x\n",
++                            c.ds, base, m.r2(c.cs,0x3e), m.r2(c.cs,0x40),
++                            m.r2(c.cs,0x62), m.r2(c.cs,0x64),
++                            m.r2(c.cs,0x66), m.r2(c.cs,0x68), m.r1(c.cs,0x80));
++                    fprintf(stderr, "SPAN109 clip cs0=");
++                    for (int i = 0; i < 16; i++)
++                        fprintf(stderr, "%04x ", m.r2(c.cs, (uint16_t)(2*i)));
++                    fprintf(stderr, "verts6350=");
++                    for (int v = 0; v < 8; v++)
++                        fprintf(stderr, "[%d %d %d] ",
++                                (int16_t)m.r2(c.ds, (uint16_t)(0x6350 + v*16 + 8)),
++                                (int16_t)m.r2(c.ds, (uint16_t)(0x6350 + v*16 + 10)),
++                                (int16_t)m.r2(c.ds, (uint16_t)(0x6350 + v*16 + 12)));
++                    fprintf(stderr, "src5d0e=");
++                    for (int v = 0; v < 4; v++)
++                        fprintf(stderr, "[%d %d %d] ",
++                                (int16_t)m.r2(c.ds, (uint16_t)(0x5d0e + v*16 + 8)),
++                                (int16_t)m.r2(c.ds, (uint16_t)(0x5d0e + v*16 + 10)),
++                                (int16_t)m.r2(c.ds, (uint16_t)(0x5d0e + v*16 + 12)));
++                    fprintf(stderr, "\n");
++                    for (int r = horizon_span_y; r < horizon_span_y + 20; r++) {
++                        uint16_t a = (uint16_t)(base + r * 8);
++                        fprintf(stderr, "SPAN109 edge row=%d %04x %04x %04x %04x\n", r,
++                                m.r2(c.ds,a), m.r2(c.ds,(uint16_t)(a+2)),
++                                m.r2(c.ds,(uint16_t)(a+4)), m.r2(c.ds,(uint16_t)(a+6)));
++                    }
++                }
++            }
++            c.di = (uint16_t)(horizon_span_y * 80);
++            c.bx = 80;
+             return true;
+-        case 74:  // draw_horizon_spans ds:si=span list, record-only
++        }
++        case 74: {  // draw_horizon_spans ds:si=[count,(x0,x1,color)*]
++                    // di=planar row offset (y*80).  VGRAPH entry74
++                    // body: per span left/right plane masks from
++                    // x&3, bytes x0/4..x1/4, colour = low byte of
++                    // third word.  Host draws chunky pixels clipped
++                    // to the page; si advances past the list and
++                    // ax/bx/cx/dx/bp clobber as in the driver body.
+             horizon_span_calls++;
+-            static int span108_draw = 0; span108_draw++;
+-            if (getenv("FALCON_SPAN108") && span108_draw <= 80) {
+-                fprintf(stderr, "SPAN108 draw y=%d ax=%04x bx=%04x cx=%04x dx=%04x si=%04x di=%04x ds=%04x es=%04x words=",
+-                        horizon_span_y, c.ax, c.bx, c.cx, c.dx,
+-                        c.si, c.di, c.ds, c.es);
+-                for (int i = 0; i < 24; i++)
+-                    fprintf(stderr, "%04x ", m.r2(c.ds, (uint16_t)(c.si + 2*i)));
+-                fprintf(stderr, "\n");
++            int row = (c.di % 80 == 0) ? (int)(c.di / 80)
++                                       : horizon_span_y;
++            uint16_t si = c.si;
++            int count = m.r2(c.ds, si); si = (uint16_t)(si + 2);
++            uint8_t last_color = 0;
++            uint16_t last_bx = 0;
++            static const uint8_t lmask[4] = {0x0f, 0x0e, 0x0c, 0x08};
++            static const uint8_t rmask[4] = {0x01, 0x03, 0x07, 0x0f};
++            for (int i = 0; i < count && i < 512; i++) {
++                int x0 = (int16_t)m.r2(c.ds, si);
++                int x1 = (int16_t)m.r2(c.ds, (uint16_t)(si + 2));
++                uint8_t color = (uint8_t)m.r2(c.ds, (uint16_t)(si + 4));
++                si = (uint16_t)(si + 6);
++                last_color = color;
++                last_bx = (uint16_t)((rmask[x1 & 3] << 8) | lmask[x0 & 3]);
++                horizon_spans++;
++                if (x0 == (int16_t)0xabcd || x1 == (int16_t)0xabcd)
++                    horizon_abcd_spans++;
++                if (x0 < horizon_min_x) horizon_min_x = x0;
++                if (x1 > horizon_max_x) horizon_max_x = x1;
++                if (row < horizon_min_y) horizon_min_y = row;
++                if (row > horizon_max_y) horizon_max_y = row;
++                if (color < horizon_color_min) horizon_color_min = color;
++                if (color > horizon_color_max) horizon_color_max = color;
++                int cx0 = x0 < 0 ? 0 : x0;
++                int cx1 = x1 > draw().width - 1 ? draw().width - 1 : x1;
++                if (cx0 != x0 || cx1 != x1) horizon_clipped_spans++;
++                for (int x = cx0; x <= cx1; x++) {
++                    draw().put(x, row, color);
++                    horizon_pixels++;
++                    horizon_color_hist[color]++;
++                }
++                if (getenv("FALCON_SPAN109")) {
++                    static int d109 = 0; d109++;
++                    if (d109 <= 40)
++                        fprintf(stderr, "SPAN109 draw row=%d count=%d x0=%d x1=%d color=%u di=%04x\n",
++                                row, count, x0, x1, color, c.di);
++                }
+             }
++            horizon_rows++;
++            c.si = si;
++            c.ax = last_color;
++            c.bx = last_bx;
++            c.cx = 0;
++            c.dx = 0x3c5;
+             return true;
++        }
+         case 62:  // begin_stream_chunky bx=x di=y bp=width
+                   // (driver49 trace-proven; followed by slot66).
+             stream_origin_x = stream_x = (int16_t)c.bx;
