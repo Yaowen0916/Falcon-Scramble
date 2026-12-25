@@ -17,12 +17,14 @@ cockpit view.
 
 下載 Release 壓縮檔並解壓，將 `F16飛行模型.html` 與
 `機艙-overlay.png` 放在同一資料夾，用瀏覽器開啟 HTML。
-起飛時為機艙模式視野。機艙 overlay 圖只在 Release
+起飛時為機艙模式視野。C 切換追尾視野，F1 全資訊
+開關（控制裝置＋控制表全展開）。機艙 overlay 圖只在 Release
 壓縮檔內，不放在本 repo。
 
 - Keyboard: arrows/WASD pitch and roll, Q/E yaw, Shift/Ctrl
   throttle, Space gun, Enter/F missile, Tab/T switch target,
-  C view, R back to runway, B brake.
+  C view, F1 full info (control device + control table),
+  R back to runway, B brake.
 - Xbox: left stick, RT/LT throttle, A gun, B missile,
   LB/RB switch target, Y view.
 - Lock is player-controlled: it is never auto-abandoned.

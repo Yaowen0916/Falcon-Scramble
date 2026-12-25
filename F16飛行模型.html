@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>APEX WING — 飛行原型</title>
+<title>F16 飛行模型</title>
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;background:#10202e;color:#eaf4f2;overflow:hidden}
@@ -11,24 +11,21 @@
   canvas#gl{position:absolute;inset:0;width:100%;height:100%;display:block;background:linear-gradient(#79b7dd,#d9edf2 55%,#8aa06a)}
   #cockpitOverlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:2;display:none}
   body.cockpit #cockpitOverlay{display:block}
-  body.cockpit #title{display:none}
-  body.cockpit #hud{left:16px;transform:scale(.82);transform-origin:top left}
+  body.cockpit #hud{transform:scale(.82);transform-origin:top left}
   #reticle,#lockMsg,#markers{z-index:3}
   #hudCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
   .tgt.aaa{transform:translate(-50%,-50%);border-color:#ff9d3c;border-radius:3px}
   .tgt.aaa span{transform:translateX(-50%);color:#ffd9a8}
   .panel{z-index:5;position:absolute;background:rgba(10,28,38,.78);border:1px solid rgba(190,230,220,.35);border-radius:14px;padding:12px 14px;backdrop-filter:blur(6px)}
-  #title{display:none}
   #padToggle{z-index:6;position:absolute;right:16px;top:16px;width:38px;height:38px;padding:0;font-size:18px;border-radius:50%}
-  #infoToggle{z-index:6;position:absolute;left:16px;top:16px;height:38px;padding:0 14px;font-size:14px;border-radius:19px}
+  #infoToggle{z-index:6;position:absolute;left:16px;top:138px;height:38px;padding:0 14px;font-size:14px;border-radius:19px}
   #pad{display:none;top:62px}
   body.showPad #pad{display:block}
   #help{display:none;max-height:min(72vh,640px);overflow:auto}
   body.showInfo #help{display:block}
+  body.showInfo #infoToggle,body.showPad #padToggle{display:none}
   #helpClose{float:right;padding:2px 9px;margin-left:10px}
-  #title h1{margin:0;font-size:22px;letter-spacing:.12em;color:#ffd76a}
-  #title p{margin:6px 0 0;font-size:13px;line-height:1.55;color:#cfe6df}
-  #hud{left:50%;top:10px;transform:translateX(-50%);text-align:center;min-width:0;padding:6px 16px 8px;background:rgba(10,28,38,.45)}
+  #hud{left:16px;top:10px;text-align:center;min-width:0;padding:6px 16px 8px;background:rgba(10,28,38,.45)}
   #hud .row{display:flex;gap:18px;justify-content:center;font-variant-numeric:tabular-nums}
   #hud b{font-size:20px;color:#8ff5c8}
   #hud span{display:block;font-size:11px;color:#b9d6cf;letter-spacing:.15em}
@@ -73,18 +70,13 @@
   #pad input[type=number]{width:58px;background:#173746;color:#eaf4f2;border:1px solid #4d7a86;border-radius:6px;padding:2px 4px}
   .scoreFloat{position:absolute;transform:translate(-50%,-50%);font-size:34px;font-weight:900;color:#ffd76a;text-shadow:0 2px 10px #000,0 0 18px #ff9d0088;pointer-events:none;animation:scoreUp 1.5s ease-out forwards}
   @keyframes scoreUp{0%{opacity:0;margin-top:18px}15%{opacity:1}100%{opacity:0;margin-top:-72px}}
-  @media(max-width:900px){#title{display:none}#pad{width:250px}#help{max-width:300px;font-size:12px}#hud{min-width:270px}}
+  @media(max-width:900px){#pad{width:250px}#help{max-width:300px;font-size:12px}#hud{min-width:270px}}
 </style>
 </head>
 <body>
 <div id="wrap">
 <canvas id="gl"></canvas>
 <img id="cockpitOverlay" src="機艙-overlay.png" alt="">
-
-<div class="panel" id="title">
-  <h1>APEX WING</h1>
-  <p>ACE 風格低多邊形戰機飛行原型，通用戰機形狀、虛構塗裝無標誌，地面影子隨高度縮放透明。不是任何原版遊戲，不含 ROM 資產。</p>
-</div>
 
 <div class="panel" id="hud">
   <div class="row">
@@ -103,10 +95,10 @@
 <div id="lockMsg"></div>
 <div id="markers"></div>
 
-<button id="infoToggle" title="展開操作說明" aria-expanded="false">資訊</button>
+<button id="infoToggle" title="F1 全資訊開關" aria-expanded="false">F1 資訊</button>
 <button id="padToggle" title="設定">⚙</button>
 <div class="panel" id="pad">
-  <h2>設定</h2>
+  <h2>控制裝置</h2>
   <div id="padName">鍵盤</div>
   <div id="axes"></div>
   <label>俯仰軸 <span><select id="axPitch"></select> <input type="checkbox" id="invPitch"> 反向</span></label>
@@ -124,7 +116,7 @@
   <label>切換 index（Grip 27） <input id="btnTarget" type="number" min="0" max="63" value="26"></label>
   <div style="display:flex;gap:8px;margin-top:8px">
     <button id="calBtn">校準</button>
-    <button id="viewBtn">視角 C/F1</button>
+    <button id="viewBtn">視角 C</button>
     <button id="resetBtn">回跑道</button>
   </div>
   <div id="btnState" style="margin-top:6px;color:#cfe6df"></div>
@@ -132,11 +124,11 @@
 
 <div class="panel" id="help">
   <button id="helpClose" title="收合">收合</button>
-  <b>操作說明（三種控制可同時使用）</b><br>
-  <b>視角</b>：<b>C 或 F1</b> 切換機艙／追尾視野；起飛與回跑道預設機艙視野。<br>
+  <b>控制表（三種可同時使用）</b><br>
+  <b>視角／資訊</b>：<b>C</b> 切換機艙／追尾視野；<b>F1</b> 全資訊開關（控制裝置＋控制表全展開）；起飛與回跑道預設機艙視野。<br>
   <b>SOL-R1 / Viper</b>：搖桿俯仰/滾轉、Z 軸節流閥；<b>TG1 機槍（joy.cpl 24 = 瀏覽器 index 23）、握把頂鈕飛彈（joy.cpl 25 = index 24）</b>；切換目標 Grip joy.cpl 27 = index 26（面板可改號）、按鈕 3 視角、1 煞車<br>
   <b>Xbox</b>：左搖桿俯仰/滾轉、<b>RT 加油門、LT 減油門</b>；<b>A 機槍、B 飛彈、LB/RB 切換目標</b>、Y 視角、Start 暫停<br>
-  <b>鍵盤</b>：↑↓/W/S 俯仰、←→/A/D 滾轉、Q/E 偏航、Shift/Ctrl 油門；<b>Space 機槍、Enter/F 飛彈、Tab/T 切換目標</b>、<b>C/F1 視角</b>、P 暫停、R 回跑道、B 煞車<br>
+  <b>鍵盤</b>：↑↓/W/S 俯仰、←→/A/D 滾轉、Q/E 偏航、Shift/Ctrl 油門；<b>Space 機槍、Enter/F 飛彈、Tab/T 切換目標</b>、<b>C 視角、F1 全資訊</b>、P 暫停、R 回跑道、B 煞車<br>
   <b>戰鬥</b>：敵機或地面火炮（AAA）進準心，黃色瞄準中、紅色 LOCK 後發射追蹤飛彈；<b>鎖定保持不自動放棄</b>，目標擊毀或玩家按切換目標鍵才換（準心對準新目標時按切換鍵直接改鎖它，否則依序切換）；機槍可直接打，擊毀 +100。火炮射程 520m、射速約每秒一發、命中扣機體 2%
 </div>
 <div id="msg">55kt 起飛</div>
@@ -433,7 +425,8 @@ const keys={};
 let paused=false;
 function togglePause(){paused=!paused;flash(paused?'暫停':'');}
 addEventListener('keydown',e=>{keys[e.code]=true;
-  if((e.code==='KeyC'||e.code==='F1')&&!e.repeat){e.preventDefault();toggleView();}
+  if(e.code==='KeyC'&&!e.repeat){e.preventDefault();toggleView();}
+  if(e.code==='F1'&&!e.repeat){e.preventDefault();setInfo(!document.body.classList.contains('showInfo'));}
   if(e.code==='KeyR'&&!e.repeat)reset();
   if(e.code==='KeyP'&&!e.repeat&&typeof togglePause==='function')togglePause();
   if((e.code==='Enter'||e.code==='KeyF')&&!e.repeat&&typeof fireMissile==='function')fireMissile();
@@ -456,10 +449,11 @@ function applyView(){document.body.classList.toggle('cockpit',S.view===1);
   layoutCockpit();}
 function toggleView(){S.view=(S.view+1)%2;applyView();}
 document.getElementById('viewBtn').onclick=toggleView;
-document.getElementById('padToggle').onclick=()=>document.body.classList.toggle('showPad');
+document.getElementById('padToggle').onclick=()=>setInfo(!document.body.classList.contains('showInfo'));
 function setInfo(open){document.body.classList.toggle('showInfo',open);
+  document.body.classList.toggle('showPad',open);
   document.getElementById('infoToggle').setAttribute('aria-expanded',open?'true':'false');
-  document.getElementById('infoToggle').textContent=open?'收合資訊':'資訊';}
+  document.getElementById('infoToggle').textContent=open?'收合資訊':'F1 資訊';}
 document.getElementById('infoToggle').onclick=()=>setInfo(!document.body.classList.contains('showInfo'));
 document.getElementById('helpClose').onclick=()=>setInfo(false);
 document.getElementById('resetBtn').onclick=reset;
