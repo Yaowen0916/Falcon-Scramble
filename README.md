@@ -1,23 +1,30 @@
-# F16 Flight Model
+# F16 Flight Model / F16飛行模型
 
-Original F-16 flight model game by JoeZ (Chang), written in C as a
-single Windows executable. This repository previously held the
-Falcon Scramble research notes; it now holds the F16 Flight Model.
+Original F-16 flight model game by JoeZ (Chang), web version.
+The source is a single HTML file: `F16飛行模型.html`.
+This repository previously held the Falcon Scramble research
+notes; it now holds the F16 Flight Model.
 
-Fictional aircraft and scenery, flat-polygon Model 1-2 style.
+Fictional aircraft and scenery, flat-polygon style.
 No Falcon game assets, ROMs, or original artwork are included.
-The cockpit overlay image supplied by the author is embedded
-inside the Release executable, so the Release is one file with
-no external images.
 
-## Play
+## Play / 遊玩
 
-Download `F16-Flight-Model.exe` from Releases and run it.
-Takeoff starts in cockpit view.
+Download the Release zip and unzip it. Keep
+`F16飛行模型.html` and `機艙-overlay.png` in the same folder,
+then open the HTML file in a browser. Takeoff starts in
+cockpit view.
+
+下載 Release 壓縮檔並解壓，將 `F16飛行模型.html` 與
+`機艙-overlay.png` 放在同一資料夾，用瀏覽器開啟 HTML。
+起飛時為機艙模式視野。機艙 overlay 圖只在 Release
+壓縮檔內，不放在本 repo。
 
 - Keyboard: arrows/WASD pitch and roll, Q/E yaw, Shift/Ctrl
   throttle, Space gun, Enter/F missile, Tab/T switch target,
   C view, R back to runway, B brake.
+- Xbox: left stick, RT/LT throttle, A gun, B missile,
+  LB/RB switch target, Y view.
 - Lock is player-controlled: it is never auto-abandoned.
   Only destruction or switching target changes it.
 
@@ -42,24 +49,14 @@ Grip 27 切換目標、按鈕 3 切換視角。鎖定由玩家控制，
 
 Features: cockpit HUD, left radar MFD, centre round attitude
 gauge, right airport runway map, polygon buildings, ground
-AAA, three enemy aircraft, homing missiles, gun, +100 score.
+AAA, three enemy aircraft, aircraft shadow, homing missiles,
+gun, +100 score.
 
-## Build
+## Source / 原始碼
 
-`src/main.c` is the whole game. The cockpit overlay PNG is
-embedded at build time as `src/cockpit_png.h` (generated from
-the author's overlay image, not stored in this repository).
-
-```
-x86_64-w64-mingw32-gcc -O2 -mwindows -o F16-Flight-Model.exe ^
-  src/main.c -lm -lwinmm -lole32 -luuid -lgdi32
-```
-
-Logic self-test (any C compiler):
-
-```
-gcc -DF16_TEST -O2 -o f16test src/main.c -lm && ./f16test
-```
+`F16飛行模型.html` is the whole game source (HTML/CSS/JS,
+self-written WebGL, no external assets except the cockpit
+overlay PNG supplied in the Release zip).
 
 ## Thanks
 
