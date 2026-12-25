@@ -90,6 +90,19 @@ static void fire_gun(Game*g){
     if(dot>0.9985){t->hp-=1;if(t->hp<=0)kill_target(g,i);return;}}
 }
 typedef struct{double pitch_in,roll_in,yaw_in,thr_delta,thr_set;int thr_set_valid,brake;} Input;
+/* Keyboard mask bits (pure mapping, unit-tested): arrows/WASD, Q/E,
+   Shift/Ctrl or PgUp/PgDn throttle, B brake. */
+enum{KB_UP=1,KB_DOWN=2,KB_LEFT=4,KB_RIGHT=8,KB_Q=16,KB_E=32,
+     KB_THR_UP=64,KB_THR_DN=128,KB_BRAKE=256};
+static Input kb_input_from_mask(int m){
+  Input in={0};
+  in.pitch_in=((m&KB_UP)?1:0)-((m&KB_DOWN)?1:0);
+  in.roll_in=((m&KB_RIGHT)?1:0)-((m&KB_LEFT)?1:0);
+  in.yaw_in=((m&KB_E)?1:0)-((m&KB_Q)?1:0);
+  in.thr_delta=0.7*(((m&KB_THR_UP)?1:0)-((m&KB_THR_DN)?1:0));
+  in.brake=!!(m&KB_BRAKE);
+  return in;
+}
 static void step_game(Game*g,Input in,double dt){
   g->time+=dt;
   if(in.thr_set_valid)g->throttle=clampf(in.thr_set,0,1);
@@ -170,6 +183,15 @@ int main(void){
   if(!fire_missile(&g)){puts("FAIL fire");return 1;}
   for(int i=0;i<1200&&g.score==0;i++){g.enemy[0].pos=v3(0,260,0);step_game(&g,z,1.0/120);}
   if(g.score!=100){printf("FAIL score %d\n",g.score);return 1;}
+  /* keyboard mapping: W+Right+Shift, S+Q+Ctrl+B */
+  {Input k=kb_input_from_mask(KB_UP|KB_RIGHT|KB_THR_UP);
+   if(k.pitch_in!=1||k.roll_in!=1||k.thr_delta<=0){puts("FAIL kb1");return 1;}
+   k=kb_input_from_mask(KB_DOWN|KB_Q|KB_THR_DN|KB_BRAKE);
+   if(k.pitch_in!=-1||k.yaw_in!=-1||k.thr_delta>=0||!k.brake){puts("FAIL kb2");return 1;}
+   /* keyboard throttle actually moves the aircraft */
+   reset_game(&g); Input th=kb_input_from_mask(KB_THR_UP);
+   for(int i=0;i<600;i++)step_game(&g,th,1.0/120);
+   if(g.throttle<0.9||g.speed_kt<50){puts("FAIL kb throttle");return 1;}}
   puts("F16_C_TEST_PASS");
   return 0;
 }
@@ -228,26 +250,49 @@ static void fill_tri(int x0,int y0,int x1,int y1,int x2,int y2,unsigned int c){
 }
 /* camera projection; cockpit reticle centre is above screen centre */
 static V3 cam_pos; static double cyaw,cpitch,croll;
-static int project(V3 p,int*sx,int*sy,double*depth){
+static V3 to_cam(V3 p){
   V3 d=vsub(p,cam_pos);
   double syaw=sin(deg2rad(cyaw)),cy=cos(deg2rad(cyaw));
   double x1=d.x*cy-d.z*syaw, z1=d.x*syaw+d.z*cy, y1=d.y;
   double sp=sin(deg2rad(cpitch)),cp=cos(deg2rad(cpitch));
   double y2=y1*cp-z1*sp, z2=y1*sp+z1*cp;
   double sr=sin(deg2rad(croll)),cr=cos(deg2rad(croll));
-  double x3=x1*cr-y2*sr, y3=x1*sr+y2*cr;
-  if(z2<2)return 0;
+  return v3(x1*cr-y2*sr, x1*sr+y2*cr, z2);
+}
+static int project_cam(V3 c,int*sx,int*sy,double*depth){
+  if(c.z<2)return 0;
   double f=620.0;
   int cx=W/2, cyy=G.view_cockpit?(int)(H*0.30):H/2;
-  *sx=cx+(int)(x3*f/z2); *sy=cyy-(int)(y3*f/z2); *depth=z2;
+  *sx=cx+(int)(c.x*f/c.z); *sy=cyy-(int)(c.y*f/c.z); *depth=c.z;
   return 1;
 }
-typedef struct{int x[4],y[4];double z;unsigned int c;int n;} Poly;
+static int project(V3 p,int*sx,int*sy,double*depth){
+  return project_cam(to_cam(p),sx,sy,depth);
+}
+typedef struct{int x[8],y[8];double z;unsigned int c;int n;} Poly;
 static Poly polys[8192]; static int npoly;
+/* Sutherland-Hodgman clip against near plane z>=2 in camera space.
+   Previously a polygon with ANY vertex behind the camera was dropped
+   whole, which deleted the foreground ground tiles and left sky-blue
+   below the horizon with buildings apparently floating. */
 static void add_poly(V3*a,int n,unsigned int c){
-  if(npoly>=8192)return; Poly*p=&polys[npoly]; p->n=n; p->c=c; p->z=0;
-  for(int i=0;i<n;i++){double d; if(!project(a[i],&p->x[i],&p->y[i],&d))return; p->z+=d;}
-  p->z/=n; npoly++;
+  if(npoly>=8192||n<3)return;
+  V3 in[8],out[8]; int ni=n,no=0;
+  for(int i=0;i<n;i++)in[i]=to_cam(a[i]);
+  for(int i=0;i<ni;i++){
+    V3 cur=in[i],nxt=in[(i+1)%ni];
+    int cin=cur.z>=2, nin=nxt.z>=2;
+    if(cin)out[no++]=cur;
+    if(cin!=nin){
+      double t=(2.0-cur.z)/(nxt.z-cur.z);
+      out[no++]=v3(cur.x+(nxt.x-cur.x)*t,cur.y+(nxt.y-cur.y)*t,2.0);
+    }
+  }
+  if(no<3)return;
+  Poly*p=&polys[npoly]; p->n=no; p->c=c; p->z=0;
+  for(int i=0;i<no;i++){double d;
+    if(!project_cam(out[i],&p->x[i],&p->y[i],&d))return; p->z+=d;}
+  p->z/=no; npoly++;
 }
 static void add_box(double cx,double cy,double cz,double sx,double sy,double sz,unsigned int c,unsigned int ct){
   V3 v[8];
@@ -260,12 +305,14 @@ static int cmp_poly(const void*a,const void*b){
   double d=((Poly*)b)->z-((Poly*)a)->z; return d>0?1:d<0?-1:0;
 }
 static void draw_world(void){
-  /* sky / ground */
-  for(int y=0;y<H;y++){
-    unsigned int c=y<H/2?0x7fb2d9:0x6a7d4a;
-    for(int x=0;x<W;x++)fb[y*W+x]=c;
-  }
+  /* sky only: the ground is real clipped geometry below, so the
+     horizon follows pitch/roll instead of a fixed screen midline. */
+  for(int y=0;y<H;y++)for(int x=0;x<W;x++)fb[y*W+x]=0x7fb2d9;
   npoly=0;
+  /* base ground plane to the horizon (under terrain tiles) */
+  {V3 q[4]={v3(-20000,-0.1,-20000),v3(20000,-0.1,-20000),
+            v3(20000,-0.1,20000),v3(-20000,-0.1,20000)};
+   add_poly(q,4,0x6a7d4a);}
   /* terrain tiles */
   for(int ix=-8;ix<8;ix++)for(int iz=-8;iz<8;iz++){
     double x=ix*300,z=iz*300;
@@ -290,8 +337,14 @@ static void draw_world(void){
     add_box(G.aaa[i].pos.x,8,G.aaa[i].pos.z,14,8,14,0x5a6248,0x767e5c);
   for(int i=0;i<NENEMY;i++)if(G.enemy[i].alive){
     V3 p=G.enemy[i].pos;
-    add_box(p.x,p.y,p.z,16,3,5,0x707880,0x9098a0);
-    add_box(p.x,p.y+4,p.z-2,3,6,3,0x606870,0x808890);
+    /* ground shadow, grows/fades with altitude (ACE-style) */
+    {double sc=1+fmin(p.y,300)*0.0038;
+     V3 q[4]={v3(p.x-16*sc,0.3,p.z-6*sc),v3(p.x+16*sc,0.3,p.z-6*sc),
+              v3(p.x+16*sc,0.3,p.z+6*sc),v3(p.x-16*sc,0.3,p.z+6*sc)};
+     add_poly(q,4,p.y>300?0x718355:0x4c5a3c);}
+    add_box(p.x,p.y,p.z,16,3,5,0x9a8a6a,0xb8a888);
+    add_box(p.x,p.y+4,p.z-2,3,6,3,0x8a7a5a,0xa89878);
+    add_box(p.x,p.y+3,p.z+2,3,2,5,0x2a3a4a,0x3a4a5a); /* dark canopy */
   }
   if(!G.view_cockpit){ /* F-16 chase model, simplified polygons */
     V3 f=forward_vec(&G);
@@ -302,8 +355,8 @@ static void draw_world(void){
   }
   qsort(polys,npoly,sizeof(Poly),cmp_poly);
   for(int i=0;i<npoly;i++){Poly*p=&polys[i];
-    fill_tri(p->x[0],p->y[0],p->x[1],p->y[1],p->x[2],p->y[2],p->c);
-    if(p->n==4)fill_tri(p->x[0],p->y[0],p->x[2],p->y[2],p->x[3],p->y[3],p->c);
+    for(int k=1;k+1<p->n;k++)
+      fill_tri(p->x[0],p->y[0],p->x[k],p->y[k],p->x[k+1],p->y[k+1],p->c);
   }
   /* missiles */
   for(int k=0;k<16;k++)if(G.msl[k].alive){int x,y;double d;
@@ -373,6 +426,7 @@ static void draw_mfds(HDC dc){
   {int px_=x+w/2+(int)(G.pos.x/2400.0*w),py_=y+h/2-(int)(G.pos.z/2400.0*h);
    rect2d(px_-3,py_-3,6,6,0x40ff70);}
 }
+static double hud_sx=1,hud_sy=1;
 static void draw_hud(HDC dc){
   char buf[128];
   int cx=W/2, cy=G.view_cockpit?(int)(H*0.30):H/2;
@@ -385,14 +439,17 @@ static void draw_hud(HDC dc){
       rect2d(x-16,y-16,32,32,G.locked?0xff3030:0xffe040);
   }
   SetTextColor(dc,RGB(80,255,120));SetBkMode(dc,TRANSPARENT);
-  sprintf(buf,"%d KT",(int)G.speed_kt); TextOutA(dc,cx-190,cy-8,buf,strlen(buf));
-  sprintf(buf,"%d FT",(int)(G.pos.y*3.28)); TextOutA(dc,cx+130,cy-8,buf,strlen(buf));
-  sprintf(buf,"THR %d%%",(int)(G.throttle*100)); TextOutA(dc,cx-190,cy+90,buf,strlen(buf));
-  sprintf(buf,"MSL %d  SCORE %d  HULL %d%%",G.missiles,G.score,G.hull);
-  TextOutA(dc,cx+60,cy+90,buf,strlen(buf));
-  if(G.locked){SetTextColor(dc,RGB(255,60,60));TextOutA(dc,cx-18,cy+36,"LOCK",4);}
+  /* HUD text inside the glass (cx+-125), scaled to client size */
+  #define HT(xx,yy) (int)((xx)*hud_sx),(int)((yy)*hud_sy)
+  sprintf(buf,"%d KT",(int)G.speed_kt); TextOutA(dc,HT(cx-122,cy-8),buf,strlen(buf));
+  sprintf(buf,"%d FT",(int)(G.pos.y*3.28)); TextOutA(dc,HT(cx+72,cy-8),buf,strlen(buf));
+  sprintf(buf,"THR %d%%",(int)(G.throttle*100)); TextOutA(dc,HT(cx-122,cy+72),buf,strlen(buf));
+  sprintf(buf,"MSL %d %d HULL %d%%",G.missiles,G.score,G.hull);
+  TextOutA(dc,HT(cx-20,cy+72),buf,strlen(buf));
+  #undef HT
+  if(G.locked){SetTextColor(dc,RGB(255,60,60));TextOutA(dc,(int)((cx-18)*hud_sx),(int)((cy+36)*hud_sy),"LOCK",4);}
   else if(G.designated>=0){sprintf(buf,"%d%%",(int)(G.lock_prog*100));
-    TextOutA(dc,cx-12,cy+36,buf,strlen(buf));}
+    TextOutA(dc,(int)((cx-12)*hud_sx),(int)((cy+36)*hud_sy),buf,strlen(buf));}
   for(int k=0;k<16;k++)if(G.flt[k].life>0){int x,y;double d;
     if(project(G.flt[k].pos,&x,&y,&d)){SetTextColor(dc,RGB(255,230,80));
       TextOutA(dc,x,y-30,"+100",4);}}
@@ -426,6 +483,8 @@ static LRESULT CALLBACK wndproc(HWND hw,UINT msg,WPARAM wp,LPARAM lp){
     if(wp==VK_RETURN||wp=='F')fire_missile(&G);
     return 0;}
   if(msg==WM_KEYUP){keys[wp&255]=0;return 0;}
+  if(msg==WM_LBUTTONDOWN||msg==WM_ACTIVATE){SetFocus(hw);return 0;}
+  if(msg==WM_KILLFOCUS){memset(keys,0,sizeof(keys));return 0;}
   return DefWindowProc(hw,msg,wp,lp);
 }
 int WINAPI WinMain(HINSTANCE hi,HINSTANCE hp,LPSTR cmd,int show){
@@ -435,8 +494,12 @@ int WINAPI WinMain(HINSTANCE hi,HINSTANCE hp,LPSTR cmd,int show){
   WNDCLASSA wc={0}; wc.lpfnWndProc=wndproc; wc.hInstance=hi;
   wc.lpszClassName="F16FlightModel"; wc.hCursor=LoadCursor(NULL,IDC_ARROW);
   RegisterClassA(&wc);
+  RECT wr={0,0,W,H}; AdjustWindowRect(&wr,WS_OVERLAPPEDWINDOW,FALSE);
   HWND hw=CreateWindowA(wc.lpszClassName,"F16 Flight Model",
-    WS_OVERLAPPEDWINDOW|WS_VISIBLE,CW_USEDEFAULT,CW_USEDEFAULT,W,H,NULL,NULL,hi,NULL);
+    WS_OVERLAPPEDWINDOW|WS_VISIBLE,CW_USEDEFAULT,CW_USEDEFAULT,
+    wr.right-wr.left,wr.bottom-wr.top,NULL,NULL,hi,NULL);
+  ShowWindow(hw,show); UpdateWindow(hw);
+  SetForegroundWindow(hw); SetFocus(hw); /* keyboard focus from start */
   BITMAPINFO bi={0}; bi.bmiHeader.biSize=sizeof(bi.bmiHeader);
   bi.bmiHeader.biWidth=W; bi.bmiHeader.biHeight=-H; bi.bmiHeader.biPlanes=1;
   bi.bmiHeader.biBitCount=32; bi.bmiHeader.biCompression=BI_RGB;
@@ -446,16 +509,23 @@ int WINAPI WinMain(HINSTANCE hi,HINSTANCE hp,LPSTR cmd,int show){
       if(m.message==WM_QUIT)return 0; TranslateMessage(&m);DispatchMessage(&m);}
     DWORD now=GetTickCount(); double dt=(now-last)/1000.0; last=now;
     if(dt>0.05)dt=0.05; if(dt<=0)dt=0.001;
-    Input in={0};
-    if(keys[VK_UP]||keys['W'])in.pitch_in+=1;
-    if(keys[VK_DOWN]||keys['S'])in.pitch_in-=1;
-    if(keys[VK_LEFT]||keys['A'])in.roll_in-=1;
-    if(keys[VK_RIGHT]||keys['D'])in.roll_in+=1;
-    if(keys['Q'])in.yaw_in-=1; if(keys['E'])in.yaw_in+=1;
-    if(keys[VK_SHIFT])in.thr_delta+=0.7;
-    if(keys[VK_CONTROL])in.thr_delta-=0.7;
-    if(keys['B'])in.brake=1;
-    if(keys[VK_SPACE])fire_gun(&G);
+    /* Keyboard: poll GetAsyncKeyState while foreground (robust even
+       if a WM_KEYDOWN was missed), plus WM_KEYDOWN edge actions. */
+    int fg=(GetForegroundWindow()==hw);
+    #define KD(vk) (fg&&((GetAsyncKeyState(vk)&0x8000)||keys[(vk)&255]))
+    int kbm=0;
+    if(KD(VK_UP)||KD('W'))kbm|=KB_UP;
+    if(KD(VK_DOWN)||KD('S'))kbm|=KB_DOWN;
+    if(KD(VK_LEFT)||KD('A'))kbm|=KB_LEFT;
+    if(KD(VK_RIGHT)||KD('D'))kbm|=KB_RIGHT;
+    if(KD('Q'))kbm|=KB_Q;
+    if(KD('E'))kbm|=KB_E;
+    if(KD(VK_SHIFT)||KD(VK_PRIOR))kbm|=KB_THR_UP;
+    if(KD(VK_CONTROL)||KD(VK_NEXT))kbm|=KB_THR_DN;
+    if(KD('B'))kbm|=KB_BRAKE;
+    Input in=kb_input_from_mask(kbm);
+    if(KD(VK_SPACE))fire_gun(&G);
+    #undef KD
     /* Viper / SOL-R1 via winmm: gun joy.cpl 24, missile 25, Grip 27 */
     JOYINFOEX ji={0}; ji.dwSize=sizeof(ji); ji.dwFlags=JOY_RETURNALL;
     if(joyGetPosEx(JOYSTICKID1,&ji)==JOYERR_NOERROR){
@@ -483,6 +553,7 @@ int WINAPI WinMain(HINSTANCE hi,HINSTANCE hp,LPSTR cmd,int show){
     HDC dc=GetDC(hw); RECT rc; GetClientRect(hw,&rc);
     draw_mfds(dc); /* into framebuffer before blit */
     StretchDIBits(dc,0,0,rc.right,rc.bottom,0,0,W,H,fb,&bi,DIB_RGB_COLORS,SRCCOPY);
+    hud_sx=rc.right/(double)W; hud_sy=rc.bottom/(double)H;
     draw_hud(dc);
     ReleaseDC(hw,dc);
     Sleep(8);
