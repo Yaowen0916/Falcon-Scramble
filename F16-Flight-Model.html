@@ -77,6 +77,15 @@
   #deathMsg{position:absolute;left:50%;top:24%;transform:translateX(-50%);z-index:6;pointer-events:none;text-align:center;font-weight:900;letter-spacing:.22em;color:#fff;text-shadow:0 3px 14px #000,0 0 28px #ff6a00;opacity:0;transition:opacity .18s}
   #deathMsg .big{font-size:52px}#deathMsg .sub{font-size:19px;color:#ffd76a;margin-top:8px;letter-spacing:.34em}
   body.dead #reticle,body.dead #lockMsg,body.dead #markers{opacity:0}
+  #mpBtn{z-index:6;position:absolute;right:16px;top:62px;height:38px;padding:0 14px;font-size:14px;border-radius:19px}
+  #mpPanel{display:none;right:16px;top:108px;width:300px;font-size:13px;line-height:1.55}
+  body.showMp #mpPanel{display:block}
+  #mpPanel h2{margin:0 0 6px;font-size:15px;color:#ffd76a}
+  #mpStatus{color:#8ff5c8;min-height:20px}
+  #mpLink{width:100%;background:#173746;color:#eaf4f2;border:1px solid #4d7a86;border-radius:6px;padding:5px;margin:6px 0}
+  #mpScore{color:#ffe2a8;font-variant-numeric:tabular-nums}
+  .tgt.p2::before{border-color:#4dd2ff;box-shadow:0 0 14px #4dd2ff88}
+  .tgt.p2 span{color:#bdeaff}
   @media(max-width:900px){#pad{width:250px}#help{max-width:300px;font-size:12px}#hud{min-width:270px}}
 </style>
 </head>
@@ -104,6 +113,16 @@
 
 <button id="infoToggle" title="F1 全資訊開關" aria-expanded="false">F1 資訊</button>
 <button id="padToggle" title="設定">⚙</button>
+<button id="mpBtn" title="雙人連線">連線</button>
+<div class="panel" id="mpPanel">
+  <h2>雙人連線（WebRTC）</h2>
+  <div id="mpStatus">未連線，單人模式</div>
+  <div id="mpScore"></div>
+  <button id="mpHostBtn">開房間</button>
+  <button id="mpCopyBtn" disabled>複製邀請連結</button>
+  <input id="mpLink" readonly placeholder="開房後邀請連結會出現在這裡">
+  <div>房主按「開房間」，把邀請連結傳給朋友；朋友點連結自動加入。雙方位置、姿態、分數與擊中即時同步，可互相鎖定射擊。</div>
+</div>
 <div class="panel" id="pad">
   <h2>控制裝置</h2>
   <div id="padName">鍵盤</div>
@@ -136,6 +155,7 @@
   <b>SOL-R1 / Viper</b>：搖桿俯仰/滾轉、Z 軸節流閥；<b>TG1 機槍（joy.cpl 24 = 瀏覽器 index 23）、握把頂鈕飛彈（joy.cpl 25 = index 24）</b>；切換目標 Grip joy.cpl 27 = index 26（面板可改號）、按鈕 3 視角、1 煞車<br>
   <b>Xbox</b>：左搖桿俯仰/滾轉、<b>RT 加油門、LT 減油門</b>；<b>A 機槍、B 飛彈、LB/RB 切換目標</b>、Y 視角、Start 暫停<br>
   <b>鍵盤</b>：↑↓/W/S 俯仰、←→/A/D 滾轉、Q/E 偏航、Shift/Ctrl 油門；<b>Space 機槍、Enter/F 飛彈、Tab/T 切換目標</b>、<b>C 視角、F1 全資訊</b>、P 暫停、R 回跑道、B 煞車<br>
+  <b>雙人連線</b>：右上「連線」開房間，複製邀請連結給朋友，朋友點連結自動加入（WebRTC 直連）；對方標記為 P2，可鎖定射擊，擊落 +100。<br>
   <b>戰鬥</b>：敵機或地面火炮（AAA）進準心，黃色瞄準中、紅色 LOCK 後發射追蹤飛彈；<b>鎖定保持不自動放棄</b>，目標擊毀或玩家按切換目標鍵才換（準心對準新目標時按切換鍵直接改鎖它，否則依序切換）；機槍可直接打，擊毀 +100。<b>魔王階梯：1000 分紅爵士（擊落 10 架）、3000 分幻象2000、5000 分 F22</b>，都由機場起飛、追到你尾後射擊，紅爵士與幻象2000不強、只有 F22 強；擊敗魔王 +500 分、<b>飛彈追加：紅爵士 20 枚、幻象2000 30 枚、F22 40 枚</b>，之後每 5000 分循環再來。火炮射程 520m、射速約每秒一發、命中扣機體 2%。機體歸零或重撞地會爆炸、跳傘，落地後自動回跑道
 </div>
 <div id="deathFlash"></div><div id="deathMsg"><div class="big"></div><div class="sub"></div></div>
@@ -143,6 +163,7 @@
 <div class="panel" id="fps"></div>
 </div>
 
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 "use strict";
 /* APEX WING — original fictional flight prototype. No external assets. */
@@ -656,7 +677,8 @@ const AAA_SITES=[{x:120,z:-520},{x:-150,z:-340},{x:260,z:-180},{x:-260,z:-120},{
 function spawnAAA(i){const s=AAA_SITES[i%AAA_SITES.length];
   return{kind:'aaa',i:10+i,x:s.x,y:terrainH(s.x,s.z)+3.4,z:s.z,
     yaw:0,elev:.3,hp:4,alive:true,respawn:0,hitFlash:0,fireCd:1+i*.7};}
-function allTargets(){return baron?enemies.concat(aaa,[baron]):enemies.concat(aaa);}
+function allTargets(){const base=baron?enemies.concat(aaa,[baron]):enemies.concat(aaa);
+  return (typeof MP!=='undefined'&&MP.remote.alive)?base.concat([MP.remote]):base;}
 function targetById(id){return allTargets().find(t=>t.i===id)||null;}
 /* Chang tuning: 紅爵士與幻象2000不能太強，只有 F22 強。
    前兩者耐久、連射、射速、傷害與散布都明顯下調；F22 維持高耐久、
@@ -665,7 +687,7 @@ const BOSS={baron:{label:'紅爵士',msl:20,hp:10,tk:27,climb:44,spd:[56,72,86],
   mirage:{label:'幻象2000',msl:30,hp:15,tk:34,climb:58,spd:[72,88,102],turn:1.0,burst:5,dmg:2,fireGap:1.9,fireRand:.9,burstGap:.12,spread:10,scale:1.5},
   f22:{label:'F22',msl:40,hp:32,tk:38,climb:66,spd:[84,102,118],turn:1.12,burst:12,dmg:4,fireGap:1.0,fireRand:.5,burstGap:.07,spread:6,scale:1.55}};
 function isBoss(t){return !!t&&!!BOSS[t.kind];}
-function targetLabel(t){return t?(isBoss(t)?BOSS[t.kind].label:t.kind==='aaa'?('AAA '+(t.i-9)):('TGT '+(t.i+1))):'—';}
+function targetLabel(t){return t?(t.i===99?'P2':isBoss(t)?BOSS[t.kind].label:t.kind==='aaa'?('AAA '+(t.i-9)):('TGT '+(t.i+1))):'—';}
 /* Red Baron boss (Chang): at 1000 points (10 kills) a red vintage biplane takes
    off from the airport runway, climbs out, chases the player's tail
    and shoots from behind. Beating it: +500 and +20 missiles. */
@@ -853,6 +875,7 @@ function startDeath(reason){
   boomSound();beep(90,.7,'sawtooth',.12);
   deathText(reason,'EJECT');
   flash(reason);
+  if(typeof mpSend==='function')mpSend({t:'dead',reason});
 }
 function stepDeath(dt){
   if(!D.active)return;
@@ -1030,7 +1053,8 @@ function combatStep(dt,pad){
       const sp=Math.min(330,vlen([m.vx,m.vy,m.vz])+260*dt);
       m.vx=dir[0]*sp;m.vy=dir[1]*sp;m.vz=dir[2]*sp;
       if(vlen(vsub([e.x,e.y,e.z],[m.x,m.y,m.z]))<15){
-        m.life=0;killEnemy(e,lastScreenPos[e.i]);
+        m.life=0;
+        if(e.i===99)mpSendHit(34,'missile');else killEnemy(e,lastScreenPos[e.i]);
       }
     }
     m.x+=m.vx*dt;m.y+=m.vy*dt;m.z+=m.vz*dt;
@@ -1049,9 +1073,9 @@ function combatStep(dt,pad){
       const tt=clamp(vdot(ap,ab)/(vdot(ab,ab)||1),0,1);
       const d=vlen([px+ab[0]*tt-e.x,py+ab[1]*tt-e.y,pz+ab[2]*tt-e.z]);
       if(d<(e.kind==='aaa'?13:isBoss(e)?11:9)){
-        t.life=0;e.hp--;e.hitFlash=.25;beep(1500,.05,'square',.035);
-        if(e.hp<=0)killEnemy(e,lastScreenPos[e.i]);
-        else flash('HIT');
+        t.life=0;e.hitFlash=.25;beep(1500,.05,'square',.035);
+        if(e.i===99){mpSendHit(6,'gun');flash('HIT P2');}
+        else{e.hp--;if(e.hp<=0)killEnemy(e,lastScreenPos[e.i]);else flash('HIT');}
         break;
       }
     }
@@ -1461,6 +1485,7 @@ function frame(now){
   let dt=(now-last)/1000;last=now;
   dt=Math.min(dt,.1);acc+=dt;
   const pad=pollPad();
+  mpTick(now);
   if(paused)acc=0;
   while(acc>=DT){if(D.active)stepDeath(DT);else step(DT,pad);combatStep(DT,pad);acc-=DT;}
   frames++;
@@ -1477,7 +1502,8 @@ function frame(now){
   document.getElementById('attGround').style.transform=
     `translateY(${S.pitch*46}px) rotate(${-S.roll/D2R}deg)`;
   document.getElementById('combat').textContent=
-    C.score+' · MSL '+C.missiles+' · '+Math.max(0,C.playerHp)+'%';
+    C.score+' · MSL '+C.missiles+' · '+Math.max(0,C.playerHp)+'%'+
+    (MP.connected?' · P2 '+MP.remote.score+' · '+Math.max(0,MP.remote.hp)+'%':'');
   const ret=document.getElementById('reticle'),lm=document.getElementById('lockMsg');
   ret.className=C.locked?'lock':(C.lockIdx>=0?'aim':'');
   lm.className=C.locked?'lock':(C.lockIdx>=0?'aim':'');
@@ -1534,6 +1560,7 @@ function frame(now){
     draw(shadowBuf,matMul(VP,m),st.alpha);
   }
   drawShadow(S.x,S.y,S.z,S.yaw,1);
+  if(MP.remote.alive)drawShadow(MP.remote.x,MP.remote.y,MP.remote.z,MP.remote.yaw,1);
   for(const e of enemies)if(e.alive)drawShadow(e.x,e.y,e.z,e.yaw,1.55);
   if(baron&&baron.alive)drawShadow(baron.x,baron.y,baron.z,baron.yaw,1.5);
   gl.depthMask(true);
@@ -1547,6 +1574,12 @@ function frame(now){
     const CM=matMul(trans(D.x,D.y,D.z),matMul(rotY(D.yaw),matMul(rotZ(sway),scaleM(1.5,1.5*collapse,1.5))));
     draw(chuteBuf,matMul(VP,CM));
     drawShadow(D.x,D.y,D.z,D.yaw,.5);
+  }
+  /* remote player (P2) */
+  if(MP.remote.alive){
+    const e=MP.remote,ER=matMul(rotY(e.yaw),matMul(rotX(e.pitch),rotZ(-e.roll)));
+    const sc=e.hitFlash>0?1.18:1;
+    draw(planeBuf,matMul(VP,matMul(trans(e.x,e.y,e.z),matMul(ER,scaleM(sc,sc,sc)))));
   }
   /* enemies (fictional, orange) scaled up for visibility */
   for(const e of enemies){
@@ -1603,7 +1636,7 @@ function frame(now){
     if(sx<-60||sx>innerWidth+60||sy<-60||sy>innerHeight+60)continue;
     lastScreenPos[e.i]=[sx,sy];
     const dist=Math.round(vlen(vsub(v,[S.x,S.y,S.z])));
-    const label=(isBoss(e)?BOSS[e.kind].label:e.kind==='aaa'?('AAA '+(e.i-9)):('TGT '+(e.i+1)))+' '+dist+'m';
+    const label=targetLabel(e)+' '+dist+'m';
     marks.push({e,sx,sy,dist,label,
       pri:(C.locked&&C.lockIdx===e.i)?0:(C.lockIdx===e.i?1:2)});
   }
@@ -1624,11 +1657,119 @@ function frame(now){
     }
     placed.push(best.box);
     const e=m.e, dx=Math.round(best.lx-m.sx), dy=Math.round(best.ly-(m.sy+46));
-    html+='<div class="tgt'+(e.kind==='aaa'?' aaa':isBoss(e)?' baron':'')+(C.locked&&C.lockIdx===e.i?' locked':(C.lockIdx===e.i?' designated':''))+
+    html+='<div class="tgt'+(e.i===99?' p2':e.kind==='aaa'?' aaa':isBoss(e)?' baron':'')+(C.locked&&C.lockIdx===e.i?' locked':(C.lockIdx===e.i?' designated':''))+
       '" style="left:'+m.sx+'px;top:'+m.sy+'px"><span style="left:calc(50% + '+dx+'px);top:'+(38+dy)+'px">'+m.label+'</span></div>';
   }
   if(mk._h!==html){mk.innerHTML=html;mk._h=html;}
 }
+
+/* ---------- 2-player WebRTC (PeerJS public signalling, host link join) ----------
+   Host opens a room and shares ?join=<peer-id>; guest opening the link
+   auto-joins. Data channel syncs position/attitude/score/hp at 20 Hz,
+   gun/missile hits are sent to the victim who applies damage and
+   confirms the kill (+100 to the shooter). No own server needed. */
+const MP={peer:null,conn:null,connected:false,isHost:false,lastSend:0,
+  remote:{kind:'plane',i:99,x:18,y:1.35,z:268,yaw:0,pitch:0,roll:0,speed:0,
+    hp:100,score:0,alive:false,hitFlash:0,tx:18,ty:1.35,tz:268,tyaw:0,tpitch:0,troll:0}};
+function mpStatus(t){document.getElementById('mpStatus').textContent=t;
+  document.getElementById('mpScore').textContent=MP.connected?
+    ('我 '+C.score+' 分 · P2 '+MP.remote.score+' 分'):'';}
+function mpSend(o){if(MP.conn&&MP.conn.open)try{MP.conn.send(o);}catch(e){}}
+function mpSendHit(dmg,weapon){mpSend({t:'hit',dmg,weapon});explode(MP.remote);}
+function mpStateMsg(){return{t:'state',x:S.x,y:S.y,z:S.z,yaw:S.yaw,pitch:S.pitch,
+  roll:S.roll,speed:S.speed,hp:C.playerHp,score:C.score,missiles:C.missiles,
+  alive:!D.active,airborne:S.airborne};}
+function mpApplyState(m){
+  const r=MP.remote;
+  if(!r.alive&&m.alive){r.x=m.x;r.y=m.y;r.z=m.z;r.yaw=m.yaw;r.pitch=m.pitch;r.roll=m.roll;}
+  r.tx=m.x;r.ty=m.y;r.tz=m.z;r.tyaw=m.yaw;r.tpitch=m.pitch;r.troll=m.roll;
+  r.speed=m.speed;r.hp=m.hp;r.score=m.score;r.alive=!!m.alive;
+}
+function mpOnData(m){
+  if(!m||typeof m!=='object')return;
+  if(m.t==='state')mpApplyState(m);
+  else if(m.t==='hit'){
+    if(D.active)return;
+    C.playerHp-=m.dmg;beep(140,.15,'sawtooth',.08);
+    flash('P2 HIT '+Math.max(0,C.playerHp)+'%');
+    if(C.playerHp<=0){mpSend({t:'killed'});startDeath('被 P2 擊落');}
+  }
+  else if(m.t==='killed'){
+    C.score+=100;flash('擊落 P2 +100');beep(784,.25,'square',.07);
+    explode(MP.remote);MP.remote.alive=false;
+  }
+  else if(m.t==='dead'){explode(MP.remote);MP.remote.alive=false;flash('P2 墜機');}
+  else if(m.t==='hello'){flash('P2 加入');beep(990,.15,'square',.05);}
+  mpStatus(MP.connected?'已連線，雙人飛行中':'未連線，單人模式');
+}
+function mpBindConn(conn){
+  MP.conn=conn;
+  conn.on('open',()=>{
+    MP.connected=true;MP.remote.alive=true;
+    mpStatus('已連線，雙人飛行中');flash('P2 已連線');
+    mpSend({t:'hello'});mpSend(mpStateMsg());
+  });
+  conn.on('data',mpOnData);
+  conn.on('close',()=>{MP.connected=false;MP.remote.alive=false;
+    mpStatus('P2 已離線，單人模式');flash('P2 離線');});
+  conn.on('error',e=>mpStatus('連線錯誤：'+(e&&e.type||e)));
+}
+function mpNewPeer(id){
+  if(typeof Peer==='undefined'){mpStatus('連線元件載入失敗，請檢查網路後重新整理');return null;}
+  const peer=id?new Peer(id):new Peer();
+  peer.on('error',e=>mpStatus('連線錯誤：'+(e&&e.type||e)+'（房間可能已關閉）'));
+  return peer;
+}
+function mpHost(){
+  if(MP.peer)return;
+  MP.isHost=true;mpStatus('開房中…');
+  MP.peer=mpNewPeer();
+  if(!MP.peer)return;
+  MP.peer.on('open',id=>{
+    const link=location.origin+location.pathname+'?join='+encodeURIComponent(id);
+    document.getElementById('mpLink').value=link;
+    document.getElementById('mpCopyBtn').disabled=false;
+    mpStatus('房間已開，複製邀請連結給朋友');
+  });
+  MP.peer.on('connection',mpBindConn);
+}
+function mpJoin(id){
+  MP.isHost=false;mpStatus('加入房間中…');
+  MP.peer=mpNewPeer();
+  if(!MP.peer)return;
+  MP.peer.on('open',()=>mpBindConn(MP.peer.connect(id,{reliable:true})));
+  /* guest starts offset on the runway so the two jets do not overlap */
+  S.x=18;
+}
+function mpTick(now){
+  /* interpolate remote plane toward last received state */
+  const r=MP.remote;
+  if(r.alive){
+    const k=.35;
+    r.x+=(r.tx-r.x)*k;r.y+=(r.ty-r.y)*k;r.z+=(r.tz-r.z)*k;
+    let dy=r.tyaw-r.yaw;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
+    r.yaw+=dy*k;r.pitch+=(r.tpitch-r.pitch)*k;r.roll+=(r.troll-r.roll)*k;
+    r.hitFlash=Math.max(0,r.hitFlash-.016);
+  }
+  if(MP.connected&&now-MP.lastSend>=50){MP.lastSend=now;mpSend(mpStateMsg());}
+}
+document.getElementById('mpBtn').onclick=()=>document.body.classList.toggle('showMp');
+document.getElementById('mpHostBtn').onclick=mpHost;
+document.getElementById('mpCopyBtn').onclick=async()=>{
+  const v=document.getElementById('mpLink').value;
+  try{await navigator.clipboard.writeText(v);mpStatus('邀請連結已複製，傳給朋友吧');}
+  catch(e){document.getElementById('mpLink').select();document.execCommand('copy');
+    mpStatus('邀請連結已複製，傳給朋友吧');}
+};
+{const joinId=new URLSearchParams(location.search).get('join');
+ if(joinId){document.body.classList.add('showMp');mpJoin(joinId);}}
+/* pure-logic self test hooks (also used by node test harness) */
+function mpEncodeState(s){return JSON.stringify({t:'state',x:s.x,y:s.y,z:s.z,
+  yaw:s.yaw,pitch:s.pitch,roll:s.roll,score:s.score,hp:s.hp});}
+function mpDecodeState(txt){const m=JSON.parse(txt);
+  if(m.t!=='state'||![m.x,m.y,m.z,m.yaw].every(Number.isFinite))throw new Error('bad state');
+  return m;}
+
 requestAnimationFrame(frame);
 </script>
 </body>

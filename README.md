@@ -85,11 +85,21 @@ points and **missiles +20 (Red Baron), +30 (Mirage 2000),
 幻象2000 30 枚、F22 40 枚**；
 之後每 5000 分循環再來。
 
+Two-player online (WebRTC): the host clicks 連線 (Connect) then
+開房間 (Open room) and shares the invite link; the guest opening
+the link auto-joins. Position, attitude, score and hits sync in
+real time over a PeerJS data channel; the other player shows as
+P2 and can be locked and shot down for +100.
+
+雙人連線（WebRTC）：房主按右上「連線」再按「開房間」，
+複製邀請連結傳給朋友，朋友點連結自動加入。位置、姿態、
+分數與擊中即時同步，對方標記為 P2，可鎖定射擊，擊落 +100。
+
 ## Source / 原始碼
 
 `F16-Flight-Model.html` is the whole game source (HTML/CSS/JS,
 self-written WebGL, no external assets except the cockpit
-overlay PNG `cockpit-overlay.png` supplied in the Release zip).
+overlay PNG and the PeerJS library used only for two-player signalling `cockpit-overlay.png` supplied in the Release zip).
 
 ## Thanks
 
