@@ -85,6 +85,18 @@ points and **missiles +20 (Red Baron), +30 (Mirage 2000),
 幻象2000 30 枚、F22 40 枚**；
 之後每 5000 分循環再來。
 
+Trilingual UI: Traditional Chinese / English / Japanese.
+Click the language button at the top right to cycle
+繁中 → EN → 日本語; the choice is remembered, and
+`?lang=en` / `?lang=ja` / `?lang=zh` also works.
+Invite links carry the host language.
+
+三語介面：繁體中文／English／日本語。右上角語言按鈕
+循環切換，選擇會記住，也可用 `?lang=en` 等參數。
+
+三言語UI：繁体字中国語／English／日本語。右上の
+言語ボタンで切替、選択は保存されます。
+
 Two-player online (WebRTC): the host clicks 連線 (Connect) then
 開房間 (Open room) and shares the invite link; the guest opening
 the link auto-joins. Position, attitude, score and hits sync in

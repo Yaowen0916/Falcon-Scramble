@@ -78,6 +78,7 @@
   #deathMsg .big{font-size:52px}#deathMsg .sub{font-size:19px;color:#ffd76a;margin-top:8px;letter-spacing:.34em}
   body.dead #reticle,body.dead #lockMsg,body.dead #markers{opacity:0}
   #mpBtn{z-index:6;position:absolute;right:16px;top:62px;height:38px;padding:0 14px;font-size:14px;border-radius:19px}
+  #langBtn{z-index:6;position:absolute;right:62px;top:16px;height:38px;padding:0 14px;font-size:14px;border-radius:19px}
   #mpPanel{display:none;right:16px;top:108px;width:300px;font-size:13px;line-height:1.55}
   body.showMp #mpPanel{display:block}
   #mpPanel h2{margin:0 0 6px;font-size:15px;color:#ffd76a}
@@ -114,17 +115,18 @@
 <button id="infoToggle" title="F1 全資訊開關" aria-expanded="false">F1 資訊</button>
 <button id="padToggle" title="設定">⚙</button>
 <button id="mpBtn" title="雙人連線">連線</button>
+<button id="langBtn" title="Language / 語言">繁中</button>
 <div class="panel" id="mpPanel">
-  <h2>雙人連線（WebRTC）</h2>
+  <h2 id="mpTitle">雙人連線（WebRTC）</h2>
   <div id="mpStatus">未連線，單人模式</div>
   <div id="mpScore"></div>
   <button id="mpHostBtn">開房間</button>
   <button id="mpCopyBtn" disabled>複製邀請連結</button>
   <input id="mpLink" readonly placeholder="開房後邀請連結會出現在這裡">
-  <div>房主按「開房間」，把邀請連結傳給朋友；朋友點連結自動加入。雙方位置、姿態、分數與擊中即時同步，可互相鎖定射擊。</div>
+  <div id="mpDesc">房主按「開房間」，把邀請連結傳給朋友；朋友點連結自動加入。雙方位置、姿態、分數與擊中即時同步，可互相鎖定射擊。</div>
 </div>
 <div class="panel" id="pad">
-  <h2>控制裝置</h2>
+  <h2 id="padTitle">控制裝置</h2>
   <div id="padName">鍵盤</div>
   <div id="axes"></div>
   <label>俯仰軸 <span><select id="axPitch"></select> <input type="checkbox" id="invPitch"> 反向</span></label>
@@ -150,6 +152,7 @@
 
 <div class="panel" id="help">
   <button id="helpClose" title="收合">收合</button>
+  <div id="helpBody">
   <b>控制表（三種可同時使用）</b><br>
   <b>視角／資訊</b>：<b>C</b> 切換機艙／追尾視野；<b>F1</b> 全資訊開關（控制裝置＋控制表全展開）；起飛與回跑道預設機艙視野。<br>
   <b>SOL-R1 / Viper</b>：搖桿俯仰/滾轉、Z 軸節流閥；<b>TG1 機槍（joy.cpl 24 = 瀏覽器 index 23）、握把頂鈕飛彈（joy.cpl 25 = index 24）</b>；切換目標 Grip joy.cpl 27 = index 26（面板可改號）、按鈕 3 視角、1 煞車<br>
@@ -157,6 +160,7 @@
   <b>鍵盤</b>：↑↓/W/S 俯仰、←→/A/D 滾轉、Q/E 偏航、Shift/Ctrl 油門；<b>Space 機槍、Enter/F 飛彈、Tab/T 切換目標</b>、<b>C 視角、F1 全資訊</b>、P 暫停、R 回跑道、B 煞車<br>
   <b>雙人連線</b>：右上「連線」開房間，複製邀請連結給朋友，朋友點連結自動加入（WebRTC 直連）；對方標記為 P2，可鎖定射擊，擊落 +100。<br>
   <b>戰鬥</b>：敵機或地面火炮（AAA）進準心，黃色瞄準中、紅色 LOCK 後發射追蹤飛彈；<b>鎖定保持不自動放棄</b>，目標擊毀或玩家按切換目標鍵才換（準心對準新目標時按切換鍵直接改鎖它，否則依序切換）；機槍可直接打，擊毀 +100。<b>魔王階梯：1000 分紅爵士（擊落 10 架）、3000 分幻象2000、5000 分 F22</b>，都由機場起飛、追到你尾後射擊，紅爵士與幻象2000不強、只有 F22 強；擊敗魔王 +500 分、<b>飛彈追加：紅爵士 20 枚、幻象2000 30 枚、F22 40 枚</b>，之後每 5000 分循環再來。火炮射程 520m、射速約每秒一發、命中扣機體 2%。機體歸零或重撞地會爆炸、跳傘，落地後自動回跑道
+  </div>
 </div>
 <div id="deathFlash"></div><div id="deathMsg"><div class="big"></div><div class="sub"></div></div>
 <div id="msg">55kt 起飛</div>
@@ -166,10 +170,73 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 "use strict";
+
+/* ---------- trilingual UI: 繁中 / English / 日本語 ---------- */
+const I18N={
+zh:{title:'F16 飛行模型',langBtn:'繁中',info:'F1 資訊',infoClose:'收合資訊',settings:'設定',connect:'連線',connectTitle:'雙人連線',
+mpTitle:'雙人連線（WebRTC）',mpHost:'開房間',mpCopy:'複製邀請連結',mpLinkPh:'開房後邀請連結會出現在這裡',
+mpDesc:'房主按「開房間」，把邀請連結傳給朋友；朋友點連結自動加入。雙方位置、姿態、分數與擊中即時同步，可互相鎖定射擊。',
+padTitle:'控制裝置',keyboard:'鍵盤',pitchAx:'俯仰軸 ',rollAx:'滾轉軸 ',yawAx:'偏航軸 ',thrAx:'油門軸 ',reverse:' 反向',
+idle:'怠速',full:'全推',dead:'死區 ',gunIdx:'機槍 index（24） ',mslIdx:'飛彈 index（25） ',tgtIdx:'切換 index（Grip 27） ',
+cal:'校準',view:'視角 C',runway:'回跑道',close:'收合',takeoff:'55kt 起飛',axis:'軸 ',none:'無',
+baron:'紅爵士',mirage:'幻象2000',f22:'F22',help:"  <b>控制表（三種可同時使用）</b><br>\n  <b>視角／資訊</b>：<b>C</b> 切換機艙／追尾視野；<b>F1</b> 全資訊開關（控制裝置＋控制表全展開）；起飛與回跑道預設機艙視野。<br>\n  <b>SOL-R1 / Viper</b>：搖桿俯仰/滾轉、Z 軸節流閥；<b>TG1 機槍（joy.cpl 24 = 瀏覽器 index 23）、握把頂鈕飛彈（joy.cpl 25 = index 24）</b>；切換目標 Grip joy.cpl 27 = index 26（面板可改號）、按鈕 3 視角、1 煞車<br>\n  <b>Xbox</b>：左搖桿俯仰/滾轉、<b>RT 加油門、LT 減油門</b>；<b>A 機槍、B 飛彈、LB/RB 切換目標</b>、Y 視角、Start 暫停<br>\n  <b>鍵盤</b>：↑↓/W/S 俯仰、←→/A/D 滾轉、Q/E 偏航、Shift/Ctrl 油門；<b>Space 機槍、Enter/F 飛彈、Tab/T 切換目標</b>、<b>C 視角、F1 全資訊</b>、P 暫停、R 回跑道、B 煞車<br>\n  <b>雙人連線</b>：右上「連線」開房間，複製邀請連結給朋友，朋友點連結自動加入（WebRTC 直連）；對方標記為 P2，可鎖定射擊，擊落 +100。<br>\n  <b>戰鬥</b>：敵機或地面火炮（AAA）進準心，黃色瞄準中、紅色 LOCK 後發射追蹤飛彈；<b>鎖定保持不自動放棄</b>，目標擊毀或玩家按切換目標鍵才換（準心對準新目標時按切換鍵直接改鎖它，否則依序切換）；機槍可直接打，擊毀 +100。<b>魔王階梯：1000 分紅爵士（擊落 10 架）、3000 分幻象2000、5000 分 F22</b>，都由機場起飛、追到你尾後射擊，紅爵士與幻象2000不強、只有 F22 強；擊敗魔王 +500 分、<b>飛彈追加：紅爵士 20 枚、幻象2000 30 枚、F22 40 枚</b>，之後每 5000 分循環再來。火炮射程 520m、射速約每秒一發、命中扣機體 2%。機體歸零或重撞地會爆炸、跳傘，落地後自動回跑道"},
+en:{title:'F16 Flight Model',langBtn:'EN',info:'F1 Info',infoClose:'Hide info',settings:'Settings',connect:'Connect',connectTitle:'Two-player online',
+mpTitle:'Two-player online (WebRTC)',mpHost:'Open room',mpCopy:'Copy invite link',mpLinkPh:'The invite link appears here after opening a room',
+mpDesc:'The host clicks Open room and sends the invite link to a friend; opening the link auto-joins. Position, attitude, score and hits sync in real time, and you can lock and shoot each other.',
+padTitle:'Control device',keyboard:'Keyboard',pitchAx:'Pitch axis ',rollAx:'Roll axis ',yawAx:'Yaw axis ',thrAx:'Throttle axis ',reverse:' Reverse',
+idle:'Idle',full:'Full',dead:'Dead zone ',gunIdx:'Gun index (24) ',mslIdx:'Missile index (25) ',tgtIdx:'Switch index (Grip 27) ',
+cal:'Calibrate',view:'View C',runway:'Runway',close:'Close',takeoff:'55kt takeoff',axis:'Axis ',none:'None',
+baron:'Red Baron',mirage:'Mirage 2000',f22:'F22',help:"  <b>Controls (all three can be used together)</b><br>\n  <b>View / Info</b>: <b>C</b> switches cockpit / chase view; <b>F1</b> toggles full info (control device + control table); takeoff and runway reset start in cockpit view.<br>\n  <b>SOL-R1 / Viper</b>: stick pitch/roll, Z-axis throttle lever; <b>TG1 gun (joy.cpl 24 = browser index 23), grip-top missile (joy.cpl 25 = index 24)</b>; switch target Grip joy.cpl 27 = index 26 (configurable in panel), button 3 view, 1 brake<br>\n  <b>Xbox</b>: left stick pitch/roll, <b>RT throttle up, LT throttle down</b>; <b>A gun, B missile, LB/RB switch target</b>, Y view, Start pause<br>\n  <b>Keyboard</b>: arrows/W/S pitch, arrows/A/D roll, Q/E yaw, Shift/Ctrl throttle; <b>Space gun, Enter/F missile, Tab/T switch target</b>, <b>C view, F1 full info</b>, P pause, R runway, B brake<br>\n  <b>Two-player online</b>: click Connect (top right), open a room, copy the invite link to a friend; opening the link auto-joins (WebRTC direct). The other player is marked P2, can be locked and shot down for +100.<br>\n  <b>Combat</b>: put an enemy jet or ground AAA in the reticle, yellow aiming, red LOCK, then fire a homing missile; <b>lock is never auto-abandoned</b>, it changes only when the target is destroyed or you press switch-target (aiming at a new target and pressing switch designates it directly, otherwise it cycles); the gun can hit directly, a kill is +100. <b>Boss ladder: 1000 pts Red Baron (10 kills), 3000 Mirage 2000, 5000 F22</b>, each takes off from the airport, chases your tail and shoots from behind; the Red Baron and Mirage 2000 are not strong, only the F22 is strong; beating a boss gives +500 and <b>missiles: Red Baron +20, Mirage 2000 +30, F22 +40</b>, then the ladder repeats every 5000 pts. AAA range 520m, about one shot per second, a hit costs 2% hull. Hull zero or a hard crash means explosion and parachute, then back to the runway after touchdown."},
+ja:{title:'F16 フライトモデル',langBtn:'日本語',info:'F1 情報',infoClose:'情報を閉じる',settings:'設定',connect:'接続',connectTitle:'2人オンライン',
+mpTitle:'2人オンライン（WebRTC）',mpHost:'部屋を開く',mpCopy:'招待リンクをコピー',mpLinkPh:'部屋を開くと招待リンクがここに表示されます',
+mpDesc:'ホストが「部屋を開く」を押し、招待リンクを友達に送ります。リンクを開くと自動参加します。位置、姿勢、スコア、命中がリアルタイム同期し、互いにロックして射撃できます。',
+padTitle:'コントロール機器',keyboard:'キーボード',pitchAx:'ピッチ軸 ',rollAx:'ロール軸 ',yawAx:'ヨー軸 ',thrAx:'スロットル軸 ',reverse:' 反転',
+idle:'アイドル',full:'フル',dead:'デッドゾーン ',gunIdx:'機関砲 index（24） ',mslIdx:'ミサイル index（25） ',tgtIdx:'切替 index（Grip 27） ',
+cal:'校正',view:'視点 C',runway:'滑走路',close:'閉じる',takeoff:'55kt 離陸',axis:'軸 ',none:'なし',
+baron:'レッドバロン',mirage:'ミラージュ2000',f22:'F22',help:"  <b>操作表（3種類を同時に使用可能）</b><br>\n  <b>視点／情報</b>：<b>C</b> でコックピット／追尾視点を切替；<b>F1</b> 全情報の表示切替（コントロール機器＋操作表）；離陸と滑走路リセットはコックピット視点から開始。<br>\n  <b>SOL-R1 / Viper</b>：スティックでピッチ／ロール、Z軸スロットルレバー；<b>TG1 機関砲（joy.cpl 24 = ブラウザ index 23）、グリップ上部ミサイル（joy.cpl 25 = index 24）</b>；目標切替 Grip joy.cpl 27 = index 26（パネルで変更可能）、ボタン3 視点、1 ブレーキ<br>\n  <b>Xbox</b>：左スティック ピッチ／ロール、<b>RT スロットル増加、LT 減少</b>；<b>A 機関砲、B ミサイル、LB/RB 目標切替</b>、Y 視点、Start 一時停止<br>\n  <b>キーボード</b>：↑↓/W/S ピッチ、←→/A/D ロール、Q/E ヨー、Shift/Ctrl スロットル；<b>Space 機関砲、Enter/F ミサイル、Tab/T 目標切替</b>、<b>C 視点、F1 全情報</b>、P 一時停止、R 滑走路、B ブレーキ<br>\n  <b>2人オンライン</b>：右上の「接続」で部屋を開き、招待リンクを友達に送ると、リンクを開くだけで自動参加（WebRTC直結）。相手は P2 と表示され、ロックして撃墜すると +100。<br>\n  <b>戦闘</b>：敵機や地上AAAをレティクルに入れ、黄色で照準中、赤色 LOCK で追尾ミサイル発射；<b>ロックは自動解除されません</b>、目標撃墜か目標切替キーでのみ変更（新しい目標を狙って切替キーを押すと直接指定、それ以外は順に切替）；機関砲でも直接攻撃可能、撃墜 +100。<b>ボスラダー：1000点 レッドバロン（10機撃墜）、3000点 ミラージュ2000、5000点 F22</b>、いずれも空港から離陸し、後ろについて射撃；レッドバロンとミラージュ2000は強くなく、F22だけが強い；ボス撃破で +500点、<b>ミサイル追加：レッドバロン20発、ミラージュ2000 30発、F22 40発</b>、以後5000点ごとに繰り返し。AAA射程520m、約1秒に1発、命中で機体2%損傷。機体0または大破では爆発・パラシュート、着地後に滑走路へ戻ります。"}};
+let LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');
+  if(q&&I18N[q])return q;
+  try{const v=localStorage.getItem('f16-lang');if(v&&I18N[v])return v;}catch(e){}
+  const n=(navigator.language||'zh').toLowerCase();
+  return n.startsWith('ja')?'ja':n.startsWith('en')?'en':'zh';})();
+function T(zh,en,ja){return LANG==='en'?en:LANG==='ja'?ja:zh;}
+function bossLabel(kind){return I18N[LANG][kind]||kind;}
+function applyLang(){
+  const d=I18N[LANG],el=id=>document.getElementById(id);
+  document.documentElement.lang=LANG==='zh'?'zh-Hant':LANG;
+  document.title=d.title;el('langBtn').textContent=d.langBtn;
+  el('infoToggle').textContent=document.body.classList.contains('showInfo')?d.infoClose:d.info;
+  el('infoToggle').title=d.info;el('padToggle').title=d.settings;
+  el('mpBtn').textContent=d.connect;el('mpBtn').title=d.connectTitle;
+  el('mpTitle').textContent=d.mpTitle;el('mpHostBtn').textContent=d.mpHost;
+  el('mpCopyBtn').textContent=d.mpCopy;el('mpLink').placeholder=d.mpLinkPh;
+  el('mpDesc').textContent=d.mpDesc;el('padTitle').textContent=d.padTitle;
+  const labels=document.querySelectorAll('#pad label');
+  [d.pitchAx,d.rollAx,d.yawAx,d.thrAx].forEach((t,i)=>{if(labels[i])labels[i].firstChild.textContent=t;});
+  document.querySelectorAll('#pad label span').forEach(sp=>{
+    const tn=[...sp.childNodes].filter(n=>n.nodeType===3).pop();if(tn)tn.textContent=d.reverse;});
+  el('thrIdleBtn').textContent=d.idle;el('thrFullBtn').textContent=d.full;
+  if(labels[4])labels[4].firstChild.textContent=d.dead;
+  if(labels[5])labels[5].firstChild.textContent=d.gunIdx;
+  if(labels[6])labels[6].firstChild.textContent=d.mslIdx;
+  if(labels[7])labels[7].firstChild.textContent=d.tgtIdx;
+  el('calBtn').textContent=d.cal;el('viewBtn').textContent=d.view;
+  el('resetBtn').textContent=d.runway;el('helpClose').textContent=d.close;
+  el('helpClose').title=d.close;el('helpBody').innerHTML=d.help;
+  document.querySelectorAll('#pad select option').forEach(o=>{
+    o.textContent=(+o.value<0)?d.none:d.axis+o.value;});
+  if(typeof MP!=='undefined')mpStatus(MP.connected?T('已連線，雙人飛行中','Connected, two-player flight','接続済み、2人飛行中'):T('未連線，單人模式','Not connected, single player','未接続、1人モード'));
+  const msg=el('msg');if(typeof S!=='undefined'&&!S.airborne)msg.textContent=d.takeoff;
+}
+document.getElementById('langBtn').onclick=()=>{
+  LANG=LANG==='zh'?'en':LANG==='en'?'ja':'zh';
+  try{localStorage.setItem('f16-lang',LANG);}catch(e){}
+  applyLang();};
+
 /* APEX WING — original fictional flight prototype. No external assets. */
 const canvas=document.getElementById('gl');
 const gl=canvas.getContext('webgl',{antialias:true});
-if(!gl){document.getElementById('msg').textContent='此瀏覽器不支援 WebGL';throw new Error('no webgl');}
+if(!gl){document.getElementById('msg').textContent=T('此瀏覽器不支援 WebGL','This browser does not support WebGL','このブラウザはWebGLに対応していません');throw new Error('no webgl');}
 
 /* ---------- math ---------- */
 const D2R=Math.PI/180, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -628,7 +695,7 @@ function reset(){
 reset();
 const keys={};
 let paused=false;
-function togglePause(){paused=!paused;flash(paused?'暫停':'');}
+function togglePause(){paused=!paused;flash(paused?T('暫停','Paused','一時停止'):'');}
 addEventListener('keydown',e=>{keys[e.code]=true;
   if(e.code==='KeyC'&&!e.repeat){e.preventDefault();toggleView();}
   if(e.code==='F1'&&!e.repeat){e.preventDefault();setInfo(!document.body.classList.contains('showInfo'));}
@@ -658,7 +725,7 @@ document.getElementById('padToggle').onclick=()=>setInfo(!document.body.classLis
 function setInfo(open){document.body.classList.toggle('showInfo',open);
   document.body.classList.toggle('showPad',open);
   document.getElementById('infoToggle').setAttribute('aria-expanded',open?'true':'false');
-  document.getElementById('infoToggle').textContent=open?'收合資訊':'F1 資訊';}
+  document.getElementById('infoToggle').textContent=open?I18N[LANG].infoClose:I18N[LANG].info;}
 document.getElementById('infoToggle').onclick=()=>setInfo(!document.body.classList.contains('showInfo'));
 document.getElementById('helpClose').onclick=()=>setInfo(false);
 document.getElementById('resetBtn').onclick=reset;
@@ -687,7 +754,7 @@ const BOSS={baron:{label:'紅爵士',msl:20,hp:10,tk:27,climb:44,spd:[56,72,86],
   mirage:{label:'幻象2000',msl:30,hp:15,tk:34,climb:58,spd:[72,88,102],turn:1.0,burst:5,dmg:2,fireGap:1.9,fireRand:.9,burstGap:.12,spread:10,scale:1.5},
   f22:{label:'F22',msl:40,hp:32,tk:38,climb:66,spd:[84,102,118],turn:1.12,burst:12,dmg:4,fireGap:1.0,fireRand:.5,burstGap:.07,spread:6,scale:1.55}};
 function isBoss(t){return !!t&&!!BOSS[t.kind];}
-function targetLabel(t){return t?(t.i===99?'P2':isBoss(t)?BOSS[t.kind].label:t.kind==='aaa'?('AAA '+(t.i-9)):('TGT '+(t.i+1))):'—';}
+function targetLabel(t){return t?(t.i===99?'P2':isBoss(t)?bossLabel(t.kind):t.kind==='aaa'?('AAA '+(t.i-9)):('TGT '+(t.i+1))):'—';}
 /* Red Baron boss (Chang): at 1000 points (10 kills) a red vintage biplane takes
    off from the airport runway, climbs out, chases the player's tail
    and shoots from behind. Beating it: +500 and +20 missiles. */
@@ -696,7 +763,7 @@ function spawnBaron(kind,at){
   baron={kind,at,i:20,x:12,y:terrainH(12,245)+1.7,z:245,yaw:0,pitch:0,roll:0,
     speed:0,phase:'takeoff',hp:cfg.hp,alive:true,respawn:0,hitFlash:0,
     fireCd:2.2,burst:0,burstCd:0,prop:0,age:0};
-  flash(cfg.label+'由機場起飛！');
+  flash(bossLabel(baron.kind)+T('由機場起飛！',' takes off from the airport!','が空港から離陸！'));
   beep(392,.22,'square',.07);setTimeout(()=>beep(523,.22,'square',.07),180);
   setTimeout(()=>beep(659,.34,'square',.07),360);
 }
@@ -896,7 +963,7 @@ function stepDeath(dt){
       D.phase='chute';D.t=0;D.vy=-3;
       D.vx*=.22;D.vz*=.22;
       if(D.y<ground+16)D.y=ground+16;      /* canopy needs a little air */
-      deathText('跳傘','PARACHUTE');
+      deathText(T('跳傘','Parachute','パラシュート'),'PARACHUTE');
       beep(520,.25,'sine',.05);
     }
   }else if(D.phase==='chute'){
@@ -911,14 +978,14 @@ function stepDeath(dt){
     if(D.t>1.6)deathText('','');
     if(D.y<=terrainH(D.x,D.z)+4.9){
       D.y=terrainH(D.x,D.z)+4.9;D.phase='landed';D.t=0;
-      deathText('安全落地','TOUCHDOWN');
-      flash('安全落地');
+      deathText(T('安全落地','Safe landing','無事着陸'),'TOUCHDOWN');
+      flash(T('安全落地','Safe landing','無事着陸'));
     }
   }else if(D.phase==='landed'){
     if(D.t>1.7){
       D.active=false;D.phase='';D.groundBoom=false;
       document.body.classList.remove('dead');
-      deathText('','');reset();flash('回跑道');
+      deathText('','');reset();flash(T('回跑道','Back to runway','滑走路へ'));
     }
   }
 }
@@ -932,7 +999,7 @@ function killEnemy(e,screenPos){
     C.bossQueue.push({at:e.at+5000,kind:e.kind});
     C.bossQueue.sort((a,b)=>a.at-b.at);
     baron=null;
-    setTimeout(()=>flash('擊敗'+BOSS[e.kind].label+'！飛彈 +'+BOSS[e.kind].msl),60);
+    setTimeout(()=>flash(T('擊敗','Defeated ','撃破 ')+bossLabel(e.kind)+T('！飛彈 +','! Missiles +','！ミサイル +')+BOSS[e.kind].msl),60);
     beep(784,.2,'square',.07);setTimeout(()=>beep(1047,.32,'square',.07),170);
   }
   if(C.lockIdx===e.i){C.lockIdx=-1;C.lockProg=0;C.locked=false;}
@@ -1012,7 +1079,7 @@ function combatStep(dt,pad){
     if(!D.active&&S.airborne&&vlen([t.x-S.x,t.y-S.y,t.z-S.z])<AAA_HIT_R){
       t.life=0;C.playerHp-=(t.dmg||AAA_DAMAGE);beep(140,.15,'sawtooth',.08);
       flash('HIT '+Math.max(0,C.playerHp)+'%');
-      if(C.playerHp<=0){startDeath('被擊落');return;}
+      if(C.playerHp<=0){startDeath(T('被擊落','Shot down','撃墜'));return;}
     }
   }
   etracers=etracers.filter(t=>t.life>0);
@@ -1114,11 +1181,11 @@ function keyboardInput(k){
 /* ---------- gamepad (SOL-R1 / Xbox, simultaneous) ---------- */
 const sel={pitch:document.getElementById('axPitch'),roll:document.getElementById('axRoll'),
   yaw:document.getElementById('axYaw'),thr:document.getElementById('axThr')};
-for(const k in sel)for(let i=0;i<8;i++){const o=document.createElement('option');o.value=i;o.textContent='軸 '+i;sel[k].appendChild(o);}
+for(const k in sel)for(let i=0;i<8;i++){const o=document.createElement('option');o.value=i;o.textContent=I18N[LANG].axis+i;sel[k].appendChild(o);}
 sel.pitch.value=1;sel.roll.value=0;sel.thr.value=2;
 /* yaw axis disabled by default: axis 5 on SOL-R1 may rest at an extreme
    (slider/ministick) and caused constant self-rotation. Keyboard Q/E still yaw. */
-{const o=document.createElement('option');o.value=-1;o.textContent='無';sel.yaw.insertBefore(o,sel.yaw.firstChild);sel.yaw.value=-1;}
+{const o=document.createElement('option');o.value=-1;o.textContent=I18N[LANG].none;sel.yaw.insertBefore(o,sel.yaw.firstChild);sel.yaw.value=-1;}
 const center=new Array(8).fill(0);
 let padIndex=null, prevBtn={};
 const autoCenterDone={};  /* per-pad first-seen center capture (pitch/roll/yaw axes) */
@@ -1127,14 +1194,14 @@ addEventListener('gamepaddisconnected',e=>{if(padIndex===e.gamepad.index)padInde
 document.getElementById('calBtn').onclick=()=>{
   const gp=readPad();if(!gp)return;
   gp.axes.forEach((v,i)=>center[i]=v);
-  document.getElementById('btnState').textContent='已校準中心：'+center.map(v=>v.toFixed(2)).join(', ');
+  document.getElementById('btnState').textContent=T('已校準中心：','Center calibrated: ','中心校正済み：')+center.map(v=>v.toFixed(2)).join(', ');
 };
 let thrIdle=null,thrFull=null;
 function thrCalMsg(){
   document.getElementById('thrCal').textContent=
-    '油門校準：怠速 '+(thrIdle===null?'未設':thrIdle.toFixed(3))+
-    '／全推 '+(thrFull===null?'未設':thrFull.toFixed(3))+
-    (thrIdle!==null&&thrFull!==null?'（已生效，推拉節流閥直接控制速度）':'');
+    T('油門校準：怠速 ','Throttle cal: idle ','スロットル校正：アイドル ')+(thrIdle===null?T('未設','not set','未設定'):thrIdle.toFixed(3))+
+    T('／全推 ',' / full ','／フル ')+(thrFull===null?T('未設','not set','未設定'):thrFull.toFixed(3))+
+    (thrIdle!==null&&thrFull!==null?T('（已生效，推拉節流閥直接控制速度）',' (active, lever controls speed)','（有効、レバーで速度制御）'):'');
 }
 document.getElementById('thrIdleBtn').onclick=()=>{const gp=readPad();if(!gp)return;
   thrIdle=gp.axes[+sel.thr.value]??null;thrCalMsg();};
@@ -1178,8 +1245,8 @@ function pollPad(){
     const pressed=gp.buttons.map((b,i)=>b.pressed?i:-1).filter(i=>i>=0);
     const edge=i=>pressed.includes(i)&&!prevBtn[gp.index+':'+i];
     lines.push(type+'：'+gp.id);
-    axLines.push(type+' '+gp.axes.map((v,i)=>'軸'+i+' '+v.toFixed(2)).join(' '));
-    btnLines.push(type+' 按下 '+(pressed.length?pressed.join(','):'—'));
+    axLines.push(type+' '+gp.axes.map((v,i)=>I18N[LANG].axis+i+' '+v.toFixed(2)).join(' '));
+    btnLines.push(type+T(' 按下 ',' pressed ',' 押下 ')+(pressed.length?pressed.join(','):'—'));
     if(!autoCenterDone[gp.index]){
       /* capture resting center once, only for near-center axes (not throttle) */
       [0,1,+sel.pitch.value,+sel.roll.value,+sel.yaw.value].forEach(i=>{
@@ -1215,15 +1282,15 @@ function pollPad(){
   }
   const kb=keyboardInput(keys);
   const kbActive=kb.pitch||kb.roll||kb.yaw||kb.thrDelta||kb.gun||kb.brake;
-  lines.push('鍵盤：'+(kbActive?'輸入中':'就緒'));
+  lines.push(I18N[LANG].keyboard+T('：',': ','：')+(kbActive?T('輸入中','input','入力中'):T('就緒','ready','準備完了')));
   nameEl.textContent=lines.join('｜');
   axEl.textContent=axLines.length?axLines.join('｜'):'';
   document.getElementById('btnState').textContent=
     (btnLines.length?btnLines.join('｜')+'｜':'')+
-    'Viper 機槍 joy.cpl '+(gunBtn+1)+' = index '+gunBtn+
-    '｜飛彈 joy.cpl '+(misBtn+1)+' = index '+misBtn+
-    '｜切換目標 joy.cpl '+(tgtBtn+1)+' = index '+tgtBtn+
-    '｜Xbox A 機槍 B 飛彈 LB/RB 切換目標 RT/LT 油門';
+    T('Viper 機槍 joy.cpl ','Viper gun joy.cpl ','Viper 機関砲 joy.cpl ')+(gunBtn+1)+' = index '+gunBtn+
+    T('｜飛彈 joy.cpl ',' | missile joy.cpl ','｜ミサイル joy.cpl ')+(misBtn+1)+' = index '+misBtn+
+    T('｜切換目標 joy.cpl ',' | switch target joy.cpl ','｜目標切替 joy.cpl ')+(tgtBtn+1)+' = index '+tgtBtn+
+    T('｜Xbox A 機槍 B 飛彈 LB/RB 切換目標 RT/LT 油門',' | Xbox A gun B missile LB/RB switch target RT/LT throttle','｜Xbox A 機関砲 B ミサイル LB/RB 目標切替 RT/LT スロットル');
   return anyPad||kbActive?out:null;
 }
 /* attitude integration (pure, testable): no input => no rotation.
@@ -1276,11 +1343,11 @@ function step(dt,pad){
     if(S.stall)S.y-=(55-S.speed*1.944)*.09*dt;   // stall sink, push throttle
     if(S.y<=groundY){
       S.y=groundY;
-      if(S.pitch<-.18||Math.abs(S.roll)>.7||fwd[1]*S.speed<-20){startDeath('撞機');return;}
-      S.airborne=false;S.pitch=0;S.roll=0;flash('落地');
+      if(S.pitch<-.18||Math.abs(S.roll)>.7||fwd[1]*S.speed<-20){startDeath(T('撞機','Crash','墜落'));return;}
+      S.airborne=false;S.pitch=0;S.roll=0;flash(T('落地','Touchdown','着陸'));
     }
   }
-  if(Math.abs(S.x)>1500||Math.abs(S.z)>1500){flash('轉向回機場');}  /* no auto-rotation */
+  if(Math.abs(S.x)>1500||Math.abs(S.z)>1500){flash(T('轉向回機場','Turn back to airport','空港へ戻れ'));}  /* no auto-rotation */
 }
 let msgTimer=0;
 function flash(t){const m=document.getElementById('msg');m.textContent=t;msgTimer=performance.now()+2600;}
@@ -1511,7 +1578,7 @@ function frame(now){
   lm.textContent=C.locked?'LOCK':
     (C.lockIdx>=0&&C.reticleIdx===C.lockIdx?Math.round(C.lockProg*100)+'%':'');
   if(msgTimer&&now>msgTimer){document.getElementById('msg').textContent=
-    S.airborne?'':'55kt 起飛';msgTimer=0;}
+    S.airborne?'':I18N[LANG].takeoff;msgTimer=0;}
 
   drawCockpitHUD();
   gl.clearColor(.55,.74,.88,1);
@@ -1673,7 +1740,7 @@ const MP={peer:null,conn:null,connected:false,isHost:false,lastSend:0,
     hp:100,score:0,alive:false,hitFlash:0,tx:18,ty:1.35,tz:268,tyaw:0,tpitch:0,troll:0}};
 function mpStatus(t){document.getElementById('mpStatus').textContent=t;
   document.getElementById('mpScore').textContent=MP.connected?
-    ('我 '+C.score+' 分 · P2 '+MP.remote.score+' 分'):'';}
+    (T('我 ','Me ','自分 ')+C.score+T(' 分 · P2 ',' pts · P2 ',' 点 · P2 ')+MP.remote.score+T(' 分',' pts',' 点')):'';}
 function mpSend(o){if(MP.conn&&MP.conn.open)try{MP.conn.send(o);}catch(e){}}
 function mpSendHit(dmg,weapon){mpSend({t:'hit',dmg,weapon});explode(MP.remote);}
 function mpStateMsg(){return{t:'state',x:S.x,y:S.y,z:S.z,yaw:S.yaw,pitch:S.pitch,
@@ -1692,49 +1759,49 @@ function mpOnData(m){
     if(D.active)return;
     C.playerHp-=m.dmg;beep(140,.15,'sawtooth',.08);
     flash('P2 HIT '+Math.max(0,C.playerHp)+'%');
-    if(C.playerHp<=0){mpSend({t:'killed'});startDeath('被 P2 擊落');}
+    if(C.playerHp<=0){mpSend({t:'killed'});startDeath(T('被 P2 擊落','Shot down by P2','P2に撃墜'));}
   }
   else if(m.t==='killed'){
-    C.score+=100;flash('擊落 P2 +100');beep(784,.25,'square',.07);
+    C.score+=100;flash(T('擊落 P2 +100','Shot down P2 +100','P2撃墜 +100'));beep(784,.25,'square',.07);
     explode(MP.remote);MP.remote.alive=false;
   }
-  else if(m.t==='dead'){explode(MP.remote);MP.remote.alive=false;flash('P2 墜機');}
-  else if(m.t==='hello'){flash('P2 加入');beep(990,.15,'square',.05);}
-  mpStatus(MP.connected?'已連線，雙人飛行中':'未連線，單人模式');
+  else if(m.t==='dead'){explode(MP.remote);MP.remote.alive=false;flash(T('P2 墜機','P2 crashed','P2墜落'));}
+  else if(m.t==='hello'){flash(T('P2 加入','P2 joined','P2参加'));beep(990,.15,'square',.05);}
+  mpStatus(MP.connected?T('已連線，雙人飛行中','Connected, two-player flight','接続済み、2人飛行中'):T('未連線，單人模式','Not connected, single player','未接続、1人モード'));
 }
 function mpBindConn(conn){
   MP.conn=conn;
   conn.on('open',()=>{
     MP.connected=true;MP.remote.alive=true;
-    mpStatus('已連線，雙人飛行中');flash('P2 已連線');
+    mpStatus(T('已連線，雙人飛行中','Connected, two-player flight','接続済み、2人飛行中'));flash(T('P2 已連線','P2 connected','P2接続'));
     mpSend({t:'hello'});mpSend(mpStateMsg());
   });
   conn.on('data',mpOnData);
   conn.on('close',()=>{MP.connected=false;MP.remote.alive=false;
-    mpStatus('P2 已離線，單人模式');flash('P2 離線');});
-  conn.on('error',e=>mpStatus('連線錯誤：'+(e&&e.type||e)));
+    mpStatus(T('P2 已離線，單人模式','P2 offline, single player','P2離脱、1人モード'));flash(T('P2 離線','P2 offline','P2離脱'));});
+  conn.on('error',e=>mpStatus(T('連線錯誤：','Connection error: ','接続エラー：')+(e&&e.type||e)));
 }
 function mpNewPeer(id){
-  if(typeof Peer==='undefined'){mpStatus('連線元件載入失敗，請檢查網路後重新整理');return null;}
+  if(typeof Peer==='undefined'){mpStatus(T('連線元件載入失敗，請檢查網路後重新整理','Connection component failed to load, check network and reload','接続コンポーネントの読み込み失敗、ネットワークを確認して再読み込み'));return null;}
   const peer=id?new Peer(id):new Peer();
-  peer.on('error',e=>mpStatus('連線錯誤：'+(e&&e.type||e)+'（房間可能已關閉）'));
+  peer.on('error',e=>mpStatus(T('連線錯誤：','Connection error: ','接続エラー：')+(e&&e.type||e)+T('（房間可能已關閉）',' (room may be closed)','（部屋が閉じている可能性）')));
   return peer;
 }
 function mpHost(){
   if(MP.peer)return;
-  MP.isHost=true;mpStatus('開房中…');
+  MP.isHost=true;mpStatus(T('開房中…','Opening room…','部屋を開いています…'));
   MP.peer=mpNewPeer();
   if(!MP.peer)return;
   MP.peer.on('open',id=>{
-    const link=location.origin+location.pathname+'?join='+encodeURIComponent(id);
+    const link=location.origin+location.pathname+'?join='+encodeURIComponent(id)+'&lang='+LANG;
     document.getElementById('mpLink').value=link;
     document.getElementById('mpCopyBtn').disabled=false;
-    mpStatus('房間已開，複製邀請連結給朋友');
+    mpStatus(T('房間已開，複製邀請連結給朋友','Room open, copy the invite link to a friend','部屋を開きました、招待リンクを友達に送ってください'));
   });
   MP.peer.on('connection',mpBindConn);
 }
 function mpJoin(id){
-  MP.isHost=false;mpStatus('加入房間中…');
+  MP.isHost=false;mpStatus(T('加入房間中…','Joining room…','部屋に参加中…'));
   MP.peer=mpNewPeer();
   if(!MP.peer)return;
   MP.peer.on('open',()=>mpBindConn(MP.peer.connect(id,{reliable:true})));
@@ -1757,12 +1824,13 @@ document.getElementById('mpBtn').onclick=()=>document.body.classList.toggle('sho
 document.getElementById('mpHostBtn').onclick=mpHost;
 document.getElementById('mpCopyBtn').onclick=async()=>{
   const v=document.getElementById('mpLink').value;
-  try{await navigator.clipboard.writeText(v);mpStatus('邀請連結已複製，傳給朋友吧');}
+  try{await navigator.clipboard.writeText(v);mpStatus(T('邀請連結已複製，傳給朋友吧','Invite link copied, send it to your friend','招待リンクをコピーしました、友達に送ってください'));}
   catch(e){document.getElementById('mpLink').select();document.execCommand('copy');
-    mpStatus('邀請連結已複製，傳給朋友吧');}
+    mpStatus(T('邀請連結已複製，傳給朋友吧','Invite link copied, send it to your friend','招待リンクをコピーしました、友達に送ってください'));}
 };
 {const joinId=new URLSearchParams(location.search).get('join');
  if(joinId){document.body.classList.add('showMp');mpJoin(joinId);}}
+applyLang();
 /* pure-logic self test hooks (also used by node test harness) */
 function mpEncodeState(s){return JSON.stringify({t:'state',x:s.x,y:s.y,z:s.z,
   yaw:s.yaw,pitch:s.pitch,roll:s.roll,score:s.score,hp:s.hp});}
