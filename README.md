@@ -59,6 +59,32 @@ parachute (Falcon 3 style), lands, and returns to the runway.
 被擊落或撞機時飛機會爆炸起火並震動，飛行員跳傘下降
 （Falcon 3 的感覺），安全落地後自動回跑道。
 
+The runway is drawn like a real one: grass both sides, dark
+asphalt, continuous edge lines, 8 threshold piano keys, the
+36/18 designator numbers, 3-bar touchdown groups, big aiming
+points and centreline dashes. Spawn is just before the RWY 36
+threshold, heading north. Target labels de-overlap when
+markers cluster.
+
+跑道照真實跑道畫：兩側草地、深色瀝青、連續邊線、8 條
+入口斑馬線、36/18 編號、3 條一組著陸區標線、大瞄準點
+與中央虛線。初始位置在 RWY 36 入口前，機頭朝北。
+目標標記接近時標籤自動避讓不重疊。
+
+Boss ladder: at 1000 points (10 kills) the Red Baron
+(vintage red biplane), at 3000 the Mirage 2000, at 5000
+the F-22. Each takes off from the airport runway, chases
+your tail and shoots from behind. The Red Baron and Mirage 2000 are not strong; only the F-22 is strong. Beat a boss for +500
+points and **missiles +20 (Red Baron), +30 (Mirage 2000),
++40 (F-22)**; the ladder repeats every
+5000 points.
+
+魔王階梯：1000 分紅爵士（擊落 10 架，紅色古老雙翼機）、
+3000 分幻象2000、5000 分 F22。都由機場跑道起飛、追到
+你尾後射擊。紅爵士與幻象2000不強，只有 F22 強。擊敗魔王 +500 分、**飛彈追加：紅爵士 20 枚、
+幻象2000 30 枚、F22 40 枚**；
+之後每 5000 分循環再來。
+
 ## Source / 原始碼
 
 `F16-Flight-Model.html` is the whole game source (HTML/CSS/JS,

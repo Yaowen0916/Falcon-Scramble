@@ -14,8 +14,8 @@
   body.cockpit #hud{transform:scale(.82);transform-origin:top left}
   #reticle,#lockMsg,#markers{z-index:3}
   #hudCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
-  .tgt.aaa{transform:translate(-50%,-50%);border-color:#ff9d3c;border-radius:3px}
-  .tgt.aaa span{transform:translateX(-50%);color:#ffd9a8}
+  .tgt.aaa::before{border-color:#ff9d3c;border-radius:3px;transform:none}
+  .tgt.aaa span{color:#ffd9a8}
   .panel{z-index:5;position:absolute;background:rgba(10,28,38,.78);border:1px solid rgba(190,230,220,.35);border-radius:14px;padding:12px 14px;backdrop-filter:blur(6px)}
   #padToggle{z-index:6;position:absolute;right:16px;top:16px;width:38px;height:38px;padding:0;font-size:18px;border-radius:50%}
   #infoToggle{z-index:6;position:absolute;left:16px;top:138px;height:38px;padding:0 14px;font-size:14px;border-radius:19px}
@@ -59,10 +59,13 @@
   @keyframes lockPulse{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(.9)}}
   #lockMsg{position:absolute;left:50%;top:calc(50% + 62px);transform:translateX(-50%);font-size:19px;font-weight:800;letter-spacing:.18em;color:#8ff5c8;text-shadow:0 2px 8px #000c;pointer-events:none;white-space:nowrap}
   #lockMsg.aim{color:#ffd76a}#lockMsg.lock{color:#ff5a4d}
-  .tgt{position:absolute;width:34px;height:34px;transform:translate(-50%,-50%) rotate(45deg);border:2px solid #ffd76a;pointer-events:none}
-  .tgt span{position:absolute;left:50%;top:38px;transform:translateX(-50%) rotate(-45deg);font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 5px #000;white-space:nowrap}
-  .tgt.locked{border-color:#ff4b3e;box-shadow:0 0 14px #ff4b3e88}
-  .tgt.designated{border-color:#ffd76a;box-shadow:0 0 10px #ffd76a66}
+  .tgt{position:absolute;width:34px;height:34px;transform:translate(-50%,-50%);pointer-events:none}
+  .tgt::before{content:'';position:absolute;inset:0;border:2px solid #ffd76a;transform:rotate(45deg)}
+  .tgt span{position:absolute;left:50%;top:38px;transform:translateX(-50%);font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 5px #000;white-space:nowrap}
+  .tgt.baron::before{border-color:#ff2a1e;box-shadow:0 0 16px #ff2a1e99}
+  .tgt.baron span{color:#ffb3ab}
+  .tgt.locked::before{border-color:#ff4b3e;box-shadow:0 0 14px #ff4b3e88}
+  .tgt.designated::before{border-color:#ffd76a;box-shadow:0 0 10px #ffd76a66}
   #thrBarWrap{height:10px;margin:7px 4px 0;background:#173746;border:1px solid rgba(143,245,200,.5);border-radius:5px;overflow:hidden}
   #thrBar{height:100%;width:0%;background:linear-gradient(90deg,#57b79d,#ffd76a,#ff7a4d);transition:width .08s linear}
   #stall{margin-top:5px;font-size:15px;font-weight:800;letter-spacing:.15em;color:#ff5a4d;min-height:19px}
@@ -133,7 +136,7 @@
   <b>SOL-R1 / Viper</b>：搖桿俯仰/滾轉、Z 軸節流閥；<b>TG1 機槍（joy.cpl 24 = 瀏覽器 index 23）、握把頂鈕飛彈（joy.cpl 25 = index 24）</b>；切換目標 Grip joy.cpl 27 = index 26（面板可改號）、按鈕 3 視角、1 煞車<br>
   <b>Xbox</b>：左搖桿俯仰/滾轉、<b>RT 加油門、LT 減油門</b>；<b>A 機槍、B 飛彈、LB/RB 切換目標</b>、Y 視角、Start 暫停<br>
   <b>鍵盤</b>：↑↓/W/S 俯仰、←→/A/D 滾轉、Q/E 偏航、Shift/Ctrl 油門；<b>Space 機槍、Enter/F 飛彈、Tab/T 切換目標</b>、<b>C 視角、F1 全資訊</b>、P 暫停、R 回跑道、B 煞車<br>
-  <b>戰鬥</b>：敵機或地面火炮（AAA）進準心，黃色瞄準中、紅色 LOCK 後發射追蹤飛彈；<b>鎖定保持不自動放棄</b>，目標擊毀或玩家按切換目標鍵才換（準心對準新目標時按切換鍵直接改鎖它，否則依序切換）；機槍可直接打，擊毀 +100。火炮射程 520m、射速約每秒一發、命中扣機體 2%。機體歸零或重撞地會爆炸、跳傘，落地後自動回跑道
+  <b>戰鬥</b>：敵機或地面火炮（AAA）進準心，黃色瞄準中、紅色 LOCK 後發射追蹤飛彈；<b>鎖定保持不自動放棄</b>，目標擊毀或玩家按切換目標鍵才換（準心對準新目標時按切換鍵直接改鎖它，否則依序切換）；機槍可直接打，擊毀 +100。<b>魔王階梯：1000 分紅爵士（擊落 10 架）、3000 分幻象2000、5000 分 F22</b>，都由機場起飛、追到你尾後射擊，紅爵士與幻象2000不強、只有 F22 強；擊敗魔王 +500 分、<b>飛彈追加：紅爵士 20 枚、幻象2000 30 枚、F22 40 枚</b>，之後每 5000 分循環再來。火炮射程 520m、射速約每秒一發、命中扣機體 2%。機體歸零或重撞地會爆炸、跳傘，落地後自動回跑道
 </div>
 <div id="deathFlash"></div><div id="deathMsg"><div class="big"></div><div class="sub"></div></div>
 <div id="msg">55kt 起飛</div>
@@ -303,16 +306,23 @@ function shadowStyle(alt){
 }
 
 function terrainH(x,z){
-  const dRunway=Math.abs(x);
-  if(dRunway<70 && z>-520 && z<320) return 0;             // flat airfield
+  /* flat airfield apron, wide enough that the runway is not walled in by
+     hills at spawn (Chang screenshot 2026-12-25: runway invisible).
+     Hills blend in smoothly outside the airfield rectangle. */
+  const dx=Math.max(Math.abs(x)-170,0);
+  const dz=z<-680?-680-z:(z>430?z-430:0);
+  const d=Math.hypot(dx,dz);
+  if(d===0)return 0;
   const n=Math.sin(x*.011)*Math.cos(z*.009)+Math.sin((x+z)*.004)*1.6;
-  const dist=Math.max(0,Math.hypot(x,z+100)-420);
-  return Math.max(0,(n+1.2)*14+dist*.10);
+  const dist=Math.max(0,Math.hypot(x,z+100)-520);
+  const h=Math.max(0,(n+1.2)*14+dist*.10);
+  const t=Math.min(1,d/300), blend=t*t*(3-2*t);          // smoothstep
+  return h*blend;
 }
 function buildWorld(){
   const b=new Builder();
   const greens=[[.42,.58,.32],[.38,.54,.3],[.47,.62,.35],[.35,.5,.3]];
-  const step=80, R=1600;
+  const step=40, R=1600;
   let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
   for(let x=-R;x<R;x+=step)for(let z=-R;z<R;z+=step){
     const h00=terrainH(x,z),h10=terrainH(x+step,z),h11=terrainH(x+step,z+step),h01=terrainH(x,z+step);
@@ -322,13 +332,59 @@ function buildWorld(){
   }
   /* base ground plane to horizon: no sky-blue band below horizon */
   b.quad([-6000,-.4,-6000],[6000,-.4,-6000],[6000,-.4,6000],[-6000,-.4,6000],[.42,.52,.34]);
-  /* runway along z, threshold z=240 to -460 */
-  b.quad([-16,.06,250],[16,.06,250],[16,.06,-470],[-16,.06,-470],[.22,.23,.25]);
-  for(let z=225;z>-455;z-=45) b.quad([-1.1,.12,z],[1.1,.12,z],[1.1,.12,z-22],[-1.1,.12,z-22],[.95,.95,.9]);
-  for(const sx of[-16,16])for(let z=240;z>-465;z-=35)b.box(sx,.35,z,.5,.7,.5,[1,.85,.35]);
+  /* Runway markings per Chang reference photo (2026-12-25):
+     grass both sides, dark asphalt strip, continuous white edge lines,
+     8 threshold piano keys, designator number, 3-bar touchdown groups,
+     big aiming-point rectangles, small touchdown pairs, centreline dashes.
+     Spawn z=268 just before the south threshold (z=258), heading north = RWY 36. */
+  /* mown-grass airfield strips beside the runway (flat, no concrete apron) */
+  for(let i=0;i<8;i++){const gx=-170+i*42.5;
+    b.quad([gx,.05,300],[gx+42.5,.05,300],[gx+42.5,.05,-560],[gx,.05,-560],
+           i%2?[.46,.60,.34]:[.42,.56,.32]);}
+  /* taxiway stubs to the hangars (east) and tower (west), dark asphalt */
+  b.quad([22,.12,80],[92,.12,80],[92,.12,58],[22,.12,58],[.30,.30,.31]);
+  b.quad([-92,.12,62],[-22,.12,62],[-22,.12,40],[-92,.12,40],[.30,.30,.31]);
+  /* blast pads before both thresholds (dark asphalt, reference photo) */
+  b.quad([-22,.18,302],[22,.18,302],[22,.18,258],[-22,.18,258],[.26,.26,.27]);
+  b.quad([-22,.18,-478],[22,.18,-478],[22,.18,-522],[-22,.18,-522],[.26,.26,.27]);
+  /* runway strip 44 wide x 736 long, z 258 (south) to -478 (north) */
+  b.quad([-22,.22,258],[22,.22,258],[22,.22,-478],[-22,.22,-478],[.31,.30,.29]);
+  const WHT=[.96,.96,.93];
+  /* continuous white edge lines */
+  for(const sx of[-21.4,20.2])
+    b.quad([sx,.30,256],[sx+1.2,.30,256],[sx+1.2,.30,-476],[sx,.30,-476],WHT);
+  /* one runway end, drawn in approach order. dir=-1 near end (heading
+     north, markings march toward -z); dir=+1 far end (heading south). */
+  const SEG={'1':'bc','3':'abcdg','6':'acdefg','8':'abcdefg'};
+  const segRect={a:[-4.5,0,4.5,2.6],g:[-4.5,7.7,4.5,10.3],d:[-4.5,15.4,4.5,18],
+                 f:[-4.5,0,-1.9,9],b:[1.9,0,4.5,9],e:[-4.5,9,-1.9,18],c:[1.9,9,4.5,18]};
+  function mark(x0,x1,zA,zB){ /* white rectangle, zA/zB either order */
+    b.quad([x0,.34,Math.max(zA,zB)],[x1,.34,Math.max(zA,zB)],
+           [x1,.34,Math.min(zA,zB)],[x0,.34,Math.min(zA,zB)],WHT);}
+  function digit(ch,cx,topZ,dir){
+    for(const sg of SEG[ch]){const r=segRect[sg];
+      mark(Math.min(cx-dir*r[0],cx-dir*r[2]),Math.max(cx-dir*r[0],cx-dir*r[2]),
+           topZ+dir*r[1],topZ+dir*r[3]);}}
+  function runwayEnd(thresholdZ,dir,d1,d2){
+    const Z=d=>thresholdZ+dir*d;          /* d = distance into the runway */
+    for(let i=0;i<8;i++){const kx=-19.6+i*5.15;   /* 8 piano keys */
+      mark(kx,kx+3.1,Z(2),Z(32));}
+    digit(d1,dir*8.5,Z(40),dir); digit(d2,dir*-8.5,Z(40),dir);  /* number */
+    for(const gx of[-16.5,-12.5,-8.5,8.5,12.5,16.5])           /* 3-bar TDZ */
+      mark(gx-1.1,gx+1.1,Z(86),Z(108));
+    mark(-16.5,-7,Z(140),Z(172)); mark(7,16.5,Z(140),Z(172));   /* aiming point */
+    for(const gx of[-12.5,-8.5,8.5,12.5])                       /* small TDZ pair */
+      mark(gx-1.1,gx+1.1,Z(196),Z(214));
+  }
+  runwayEnd(258,-1,'3','6');
+  runwayEnd(-478,1,'1','8');
+  /* centreline dashes the whole length */
+  for(let z=246;z>-466;z-=52) mark(-1.1,1.1,z,z-30);
+  /* edge lights */
+  for(const sx of[-24,24])for(let z=248;z>-470;z-=36)b.box(sx,.45,z,.55,.9,.55,[1,.85,.35]);
   /* hangars + tower + windsock pole */
-  for(let i=0;i<3;i++){const z=60-i*95;b.box(58,5,z,34,10,44,[.55,.6,.64]);b.box(58,11,z,36,2.4,46,[.72,.38,.26]);}
-  b.box(-52,13,120,10,26,10,[.8,.82,.8]);b.box(-52,28.5,120,13,5,13,[.2,.42,.55]);
+  for(let i=0;i<3;i++){const z=60-i*95;b.box(92,5,z,34,10,44,[.55,.6,.64]);b.box(92,11,z,36,2.4,46,[.72,.38,.26]);}
+  b.box(-92,13,50,10,26,10,[.8,.82,.8]);b.box(-92,28.5,50,13,5,13,[.2,.42,.55]);
   b.box(30,4,255,.35,8,.35,[.9,.9,.9]);b.box(32.2,7.4,255,4.4,.9,.9,[.95,.45,.15]);
   /* ---- polygon buildings: radar, fuel farm, bridge, city ---- */
   /* radar station on a rise west of field */
@@ -390,6 +446,101 @@ const worldBuf=makeBuf(buildWorld());
 const planeBuf=makeBuf(buildACEFighter([.72,.76,.80],[.30,.48,.68]));
 const enemyBuf=makeBuf(buildACEFighter([.62,.56,.44],[.95,.55,.14]));
 const shadowBuf=makeBuf(buildShadow());
+/* Red Baron: original red WWI-style biplane (fictional, no insignia).
+   Two stacked wings + struts, round cowl, fixed gear, spinning prop. */
+function buildRedBaron(){
+  const b=new Builder(), red=[.82,.10,.08], redD=[.58,.06,.05],
+        cream=[.94,.90,.80], wood=[.42,.28,.16], dark=[.12,.12,.14],
+        leather=[.36,.22,.14];
+  b.prism(-3.4,.78,.86,.05,-1.6,.92,1.0,.08,red);       // cowl/forebody
+  b.prism(-1.6,.92,1.0,.08,.8,.78,.92,.10,red);
+  b.prism(.8,.78,.92,.10,3.4,.34,.52,.18,redD);          // tapering tail
+  b.box(0,.12,-3.55,.86,.94,.34,dark);                   // round-ish cowl face
+  b.box(0,.12,-3.76,.34,.34,.16,cream);                  // hub plate
+  b.box(0,.62,.15,.58,.34,1.15,leather);                 // open cockpit rim
+  b.box(0,.78,.28,.44,.42,.44,cream);                    // pilot helmet
+  b.box(0,.74,-.02,.4,.16,.1,dark);                      // goggles
+  for(const q of[1,-1]){
+    /* upper + lower wings, slight stagger, cream tips */
+    b.slab([[.35*q,1.28,-1.95],[4.65*q,1.34,-1.55],[4.65*q,1.34,-.25],[.35*q,1.28,-.55]],red,.13);
+    b.slab([[3.55*q,1.36,-1.66],[4.65*q,1.36,-1.55],[4.65*q,1.36,-.25],[3.55*q,1.36,-.38]],cream,.05);
+    b.slab([[.35*q,-.28,-1.65],[4.15*q,-.22,-1.3],[4.15*q,-.22,-.05],[.35*q,-.28,-.3]],red,.13);
+    b.slab([[3.15*q,-.2,-1.4],[4.15*q,-.2,-1.3],[4.15*q,-.2,-.05],[3.15*q,-.2,-.16]],cream,.05);
+    /* interplane + cabane struts */
+    for(const sx of[1.5,3.3])for(const sz of[-1.45,-.5])
+      b.box(sx*q,.5,sz,.09,1.62,.09,wood);
+    b.box(.55*q,.95,-1.55,.09,.85,.09,wood);
+    b.box(.55*q,.95,-.55,.09,.85,.09,wood);
+    /* tailplane + fixed gear with spoked-look wheels */
+    b.slab([[.18*q,.28,2.75],[1.85*q,.3,3.15],[1.85*q,.3,3.85],[.18*q,.28,3.7]],red,.1);
+    b.box(.95*q,-.95,-1.15,.12,1.15,.12,wood);
+    b.box(.95*q,-.95,-.45,.12,1.15,.12,wood);
+    b.box(1.02*q,-1.55,-.8,.3,1.05,1.05,dark);           // wheel
+    b.box(1.02*q,-1.55,-.8,.34,.42,.42,cream);           // hub
+  }
+  b.box(0,-.62,-.8,2.1,.14,.3,wood);                     // axle fairing
+  b.fin([[2.55,.3],[3.15,1.45],[3.75,1.5],[3.85,.32]],red,.12); // rudder
+  b.box(0,.92,3.45,.16,.75,.5,cream);
+  b.box(0,-.35,3.75,.14,.8,.4,wood);                     // tail skid
+  return new Float32Array(b.v);
+}
+function buildProp(){
+  const b=new Builder(), wood=[.48,.30,.15], tip=[.94,.90,.80];
+  b.box(0,0,0,.34,3.5,.1,wood);
+  b.box(0,1.58,0,.36,.42,.11,tip);b.box(0,-1.58,0,.36,.42,.11,tip);
+  b.box(0,0,-.06,.46,.46,.2,[.2,.2,.22]);
+  return new Float32Array(b.v);
+}
+const baronBuf=makeBuf(buildRedBaron()), propBuf=makeBuf(buildProp());
+/* Mirage 2000 boss: original low-poly delta, no tailplane, single fin. */
+function buildMirage(){
+  const b=new Builder(), body=[.62,.68,.74], mid=[.48,.55,.63], dark=[.16,.20,.26],
+        glass=[.10,.32,.50], accent=[.20,.38,.72];
+  b.prism(-6.2,.05,.05,.22,-4.8,.5,.46,.2,mid);
+  b.prism(-4.8,.5,.46,.2,-3,.9,.8,.18,body);
+  b.prism(-3,.9,.8,.18,-.6,1.25,1.05,.14,body);
+  b.prism(-.6,1.25,1.05,.14,2.2,1.45,1.1,.16,mid);
+  b.prism(2.2,1.45,1.1,.16,4.8,1.05,.9,.24,mid);
+  b.box(0,.24,5,.72,.62,.42,dark);
+  b.prism(-3.7,.34,.22,.6,-2.8,.76,.62,.74,glass);
+  b.prism(-2.8,.76,.62,.74,-1.2,.62,.48,.66,glass);
+  for(const q of[1,-1]){
+    /* big tailless delta */
+    b.slab([[.45*q,.02,-1.5],[4.35*q,.12,2.9],[4.35*q,.12,3.75],[.6*q,0,4.35]],body,.16);
+    b.slab([[1.5*q,.14,.9],[3.7*q,.2,2.85],[3.95*q,.2,3.45],[1.7*q,.14,3.6]],accent,.04);
+    b.box(.92*q,-.34,.7,.5,.72,2.7,mid);                 // side intake
+    b.quad([.68*q,-.68,-.62],[1.16*q,-.68,-.62],[1.16*q,-.02,-.62],[.68*q,-.02,-.62],dark);
+    b.box(4.42*q,.1,3.3,.14,.18,1.15,dark);
+  }
+  b.fin([[.2,.5],[2.3,1.15],[3.3,.7],[1.1,.48]],mid,.14);
+  b.fin([[2.25,.55],[3.65,2.55],[4.45,2.55],[5.05,.65]],body,.18);
+  b.fin([[4.05,2.45],[4.45,2.55],[5.05,.65],[4.72,.7]],accent,.2);
+  return new Float32Array(b.v);
+}
+/* F-22 boss: original angular stealth shape, twin canted fins. */
+function buildF22(){
+  const b=new Builder(), body=[.52,.57,.62], mid=[.40,.45,.51], dark=[.13,.15,.18],
+        glass=[.36,.30,.16], accent=[.24,.28,.34];
+  b.prism(-6.4,.05,.05,.18,-4.9,.62,.42,.16,mid);
+  b.prism(-4.9,.62,.42,.16,-3.1,1.05,.72,.14,body);
+  b.prism(-3.1,1.05,.72,.14,-.8,1.55,.95,.1,body);
+  b.prism(-.8,1.55,.95,.1,2,1.75,1.0,.12,mid);
+  b.prism(2,1.75,1.0,.12,4.9,1.45,.82,.2,mid);
+  for(const q of[1,-1]){
+    b.box(.48*q,.18,5.05,.78,.5,.42,dark);               // twin nozzles
+    b.slab([[.7*q,.05,-.9],[4.15*q,.14,1.7],[4.15*q,.14,2.75],[.85*q,.02,3.35]],body,.15);
+    b.slab([[1.7*q,.16,.65],[3.55*q,.22,1.85],[3.75*q,.22,2.55],[1.9*q,.16,2.95]],accent,.04);
+    b.slab([[.75*q,.02,3.5],[2.65*q,.08,4.45],[2.65*q,.08,5.25],[.8*q,.02,5.35]],mid,.12);
+    b.fin([[2.2,.45],[3.45,2.15],[4.25,2.1],[4.95,.5]],body,.15,.95*q); // canted-look twin fin
+    b.box(1.05*q,-.3,.55,.62,.6,2.5,mid);
+    b.quad([.76*q,-.58,-.68],[1.34*q,-.58,-.68],[1.34*q,-.04,-.68],[.76*q,-.04,-.68],dark);
+  }
+  b.prism(-3.85,.36,.2,.52,-2.9,.82,.58,.68,glass);
+  b.prism(-2.9,.82,.58,.68,-1.3,.68,.44,.6,glass);
+  b.prism(-1.3,.68,.44,.6,.8,.55,.3,.5,mid);
+  return new Float32Array(b.v);
+}
+const mirageBuf=makeBuf(buildMirage()), f22Buf=makeBuf(buildF22());
 /* parachute + pilot (Falcon 3-style eject sequence): orange/white canopy,
    shroud lines, seated pilot. Original low-poly geometry. */
 function buildChute(){
@@ -450,7 +601,7 @@ function draw(mesh,mvp,alpha){
 /* ---------- state ---------- */
 const S={};
 function reset(){
-  Object.assign(S,{x:0,y:1.35,z:215,yaw:0,pitch:0,roll:0,speed:0,throttle:0,
+  Object.assign(S,{x:0,y:1.35,z:268,yaw:0,pitch:0,roll:0,speed:0,throttle:0,
     airborne:false,view:1,brake:false}); /* 起飛/回跑道預設機艙視角 (Chang 指定) */
 }
 reset();
@@ -492,8 +643,8 @@ document.getElementById('helpClose').onclick=()=>setInfo(false);
 document.getElementById('resetBtn').onclick=reset;
 
 /* ---------- combat: 3 targets, reticle lock, missile, gun, score ---------- */
-const C={score:0,missiles:8,lockIdx:-1,lockProg:0,locked:false,gunCd:0,beepCd:0,playerHp:100,reticleIdx:-1};
-let enemies=[],aaa=[],missiles=[],tracers=[],etracers=[],particles=[];
+const C={score:0,missiles:8,lockIdx:-1,lockProg:0,locked:false,gunCd:0,beepCd:0,playerHp:100,reticleIdx:-1,bossQueue:[{at:1000,kind:'baron'},{at:3000,kind:'mirage'},{at:5000,kind:'f22'}]};
+let enemies=[],aaa=[],missiles=[],tracers=[],etracers=[],particles=[],baron=null;
 function spawnEnemy(i){
   const cfg=[{cx:0,cz:-650,r:260,alt:190,sp:.16,ph:0},
              {cx:-420,cz:-420,r:200,alt:240,sp:-.2,ph:2.1},
@@ -505,9 +656,88 @@ const AAA_SITES=[{x:120,z:-520},{x:-150,z:-340},{x:260,z:-180},{x:-260,z:-120},{
 function spawnAAA(i){const s=AAA_SITES[i%AAA_SITES.length];
   return{kind:'aaa',i:10+i,x:s.x,y:terrainH(s.x,s.z)+3.4,z:s.z,
     yaw:0,elev:.3,hp:4,alive:true,respawn:0,hitFlash:0,fireCd:1+i*.7};}
-function allTargets(){return enemies.concat(aaa);}
+function allTargets(){return baron?enemies.concat(aaa,[baron]):enemies.concat(aaa);}
 function targetById(id){return allTargets().find(t=>t.i===id)||null;}
-function targetLabel(t){return t?(t.kind==='aaa'?('AAA '+(t.i-9)):('TGT '+(t.i+1))):'—';}
+/* Chang tuning: 紅爵士與幻象2000不能太強，只有 F22 強。
+   前兩者耐久、連射、射速、傷害與散布都明顯下調；F22 維持高耐久、
+   12 連射、快射速與每發 4% 傷害，是唯一強魔王。 */
+const BOSS={baron:{label:'紅爵士',msl:20,hp:10,tk:27,climb:44,spd:[56,72,86],turn:.85,burst:3,dmg:1,fireGap:2.4,fireRand:1.2,burstGap:.16,spread:14,scale:1.62},
+  mirage:{label:'幻象2000',msl:30,hp:15,tk:34,climb:58,spd:[72,88,102],turn:1.0,burst:5,dmg:2,fireGap:1.9,fireRand:.9,burstGap:.12,spread:10,scale:1.5},
+  f22:{label:'F22',msl:40,hp:32,tk:38,climb:66,spd:[84,102,118],turn:1.12,burst:12,dmg:4,fireGap:1.0,fireRand:.5,burstGap:.07,spread:6,scale:1.55}};
+function isBoss(t){return !!t&&!!BOSS[t.kind];}
+function targetLabel(t){return t?(isBoss(t)?BOSS[t.kind].label:t.kind==='aaa'?('AAA '+(t.i-9)):('TGT '+(t.i+1))):'—';}
+/* Red Baron boss (Chang): at 1000 points (10 kills) a red vintage biplane takes
+   off from the airport runway, climbs out, chases the player's tail
+   and shoots from behind. Beating it: +500 and +20 missiles. */
+function spawnBaron(kind,at){
+  const cfg=BOSS[kind];
+  baron={kind,at,i:20,x:12,y:terrainH(12,245)+1.7,z:245,yaw:0,pitch:0,roll:0,
+    speed:0,phase:'takeoff',hp:cfg.hp,alive:true,respawn:0,hitFlash:0,
+    fireCd:2.2,burst:0,burstCd:0,prop:0,age:0};
+  flash(cfg.label+'由機場起飛！');
+  beep(392,.22,'square',.07);setTimeout(()=>beep(523,.22,'square',.07),180);
+  setTimeout(()=>beep(659,.34,'square',.07),360);
+}
+function stepBaron(dt){
+  if(!baron||!baron.alive){
+    if(!baron&&!D.active&&C.bossQueue.length&&C.score>=C.bossQueue[0].at){
+      const q=C.bossQueue.shift();spawnBaron(q.kind,q.at);
+    }
+    return;
+  }
+  const e=baron,cfg=BOSS[e.kind];e.age+=dt;e.hitFlash=Math.max(0,e.hitFlash-dt);
+  e.prop+=dt*(6+e.speed*.85);
+  if(e.phase==='takeoff'){
+    /* roll north up RWY36 from the south threshold, rotate, climb out */
+    e.speed=Math.min(cfg.climb+2,e.speed+(e.kind==='baron'?13:20)*dt);
+    e.z-=e.speed*dt;
+    const gy=terrainH(e.x,e.z)+1.7;
+    if(e.speed>cfg.tk){e.pitch=clamp(e.pitch+dt*.35,0,.34);e.y+=Math.sin(e.pitch)*e.speed*dt;}
+    else e.y=gy;
+    if(e.y>gy+26&&e.speed>=cfg.climb)e.phase='chase';
+    return;
+  }
+  /* chase the tail: aim point behind/above the player, turn-rate limited */
+  const pf=playerFwd().fwd;
+  const tail=[S.x-pf[0]*85,S.y+7-pf[1]*85,S.z-pf[2]*85];
+  const distP=vlen([S.x-e.x,S.y-e.y,S.z-e.z]);
+  const aim=distP<150?[S.x+pf[0]*S.speed*.35,S.y+pf[1]*S.speed*.35,S.z+pf[2]*S.speed*.35]:tail;
+  const dx=aim[0]-e.x,dy=aim[1]-e.y,dz=aim[2]-e.z;
+  const wantYaw=Math.atan2(-dx,-dz);
+  const wantPitch=clamp(Math.atan2(dy,Math.hypot(dx,dz)),-.55,.6);
+  let dyaw=wantYaw-e.yaw;
+  while(dyaw>Math.PI)dyaw-=Math.PI*2;while(dyaw<-Math.PI)dyaw+=Math.PI*2;
+  const turn=clamp(dyaw,-cfg.turn*dt,cfg.turn*dt);
+  e.yaw+=turn;
+  e.roll+=((clamp(-dyaw*1.5,-.95,.95))-e.roll)*Math.min(1,dt*3.2);
+  e.pitch+=clamp(wantPitch-e.pitch,-.6*dt,.6*dt);
+  const wantSpeed=distP>420?cfg.spd[2]:distP>170?cfg.spd[1]:cfg.spd[0];
+  e.speed+=clamp(wantSpeed-e.speed,-16*dt,13*dt);
+  const R=matMul(rotY(e.yaw),matMul(rotX(e.pitch),rotZ(-e.roll)));
+  const f=xform(R,[0,0,-1]);
+  e.x+=f[0]*e.speed*dt;e.y+=f[1]*e.speed*dt;e.z+=f[2]*e.speed*dt;
+  const minY=terrainH(e.x,e.z)+16;
+  if(e.y<minY){e.y=minY;e.pitch=Math.max(e.pitch,.12);}
+  if(e.y>520)e.y=520;
+  /* twin-gun bursts from behind: only when roughly on the player's tail */
+  e.fireCd-=dt;e.burstCd-=dt;
+  const toP=vnorm([S.x-e.x,S.y-e.y,S.z-e.z]);
+  const aligned=vdot(f,toP)>.978;                    /* within ~12 degrees */
+  const behind=vdot(pf,vnorm([e.x-S.x,e.y-S.y,e.z-S.z]))<-.25;
+  if(S.airborne&&!D.active&&distP>55&&distP<430&&aligned&&behind&&e.fireCd<=0&&e.burst<=0){
+    e.burst=cfg.burst;e.burstCd=0;e.fireCd=cfg.fireGap+Math.random()*cfg.fireRand;
+  }
+  if(e.burst>0&&e.burstCd<=0){
+    e.burst--;e.burstCd=cfg.burstGap;
+    const lead=.55,sp=360;
+    const tx=S.x+pf[0]*S.speed*lead+(Math.random()-.5)*cfg.spread;
+    const ty=S.y+pf[1]*S.speed*lead+(Math.random()-.5)*cfg.spread*.72;
+    const tz=S.z+pf[2]*S.speed*lead+(Math.random()-.5)*cfg.spread;
+    const dir=vnorm([tx-e.x,ty-e.y,tz-e.z]);
+    etracers.push({x:e.x,y:e.y+.4,z:e.z,vx:dir[0]*sp,vy:dir[1]*sp,vz:dir[2]*sp,life:2.4,dmg:cfg.dmg});
+    if(distP<380)beep(240,.05,'square',.025);
+  }
+}
 /* best alive target inside the reticle cone (for first acquisition and
    for manual switch when the player puts the reticle on a new target) */
 function reticleCandidate(){
@@ -541,7 +771,7 @@ function cycleTarget(dir){
   designateTarget(alive[pos].i);
 }
 function resetCombat(){
-  C.score=0;C.missiles=8;C.lockIdx=-1;C.lockProg=0;C.locked=false;C.gunCd=0;C.playerHp=100;C.reticleIdx=-1;
+  C.score=0;C.missiles=8;C.lockIdx=-1;C.lockProg=0;C.locked=false;C.gunCd=0;C.playerHp=100;C.reticleIdx=-1;C.bossQueue=[{at:1000,kind:'baron'},{at:3000,kind:'mirage'},{at:5000,kind:'f22'}];baron=null;
   enemies=[spawnEnemy(0),spawnEnemy(1),spawnEnemy(2)];
   aaa=AAA_SITES.map((_,i)=>spawnAAA(i));
   missiles=[];tracers=[];etracers=[];particles=[];
@@ -672,15 +902,24 @@ function stepDeath(dt){
 function killEnemy(e,screenPos){
   if(!e.alive)return;
   e.alive=false;e.respawn=e.kind==='aaa'?10:6;explode(e);
-  C.score+=100;
+  const pts=isBoss(e)?500:100;
+  C.score+=pts;
+  if(isBoss(e)){
+    C.missiles+=BOSS[e.kind].msl;          /* Chang: 紅爵士+20 幻象2000+30 F22+40 */
+    C.bossQueue.push({at:e.at+5000,kind:e.kind});
+    C.bossQueue.sort((a,b)=>a.at-b.at);
+    baron=null;
+    setTimeout(()=>flash('擊敗'+BOSS[e.kind].label+'！飛彈 +'+BOSS[e.kind].msl),60);
+    beep(784,.2,'square',.07);setTimeout(()=>beep(1047,.32,'square',.07),170);
+  }
   if(C.lockIdx===e.i){C.lockIdx=-1;C.lockProg=0;C.locked=false;}
   const el=document.createElement('div');
-  el.className='scoreFloat';el.textContent='+100';
+  el.className='scoreFloat';el.textContent='+'+pts+(isBoss(e)?' MSL+'+BOSS[e.kind].msl:'');
   const px=screenPos?screenPos[0]:innerWidth/2, py=screenPos?screenPos[1]:innerHeight/2-70;
   el.style.left=px+'px';el.style.top=py+'px';
   document.getElementById('wrap').appendChild(el);
   setTimeout(()=>el.remove(),1550);
-  flash('+100');
+  flash('+'+pts);
   beep(180,.35,'sawtooth',.09);
 }
 let lastScreenPos={};
@@ -714,6 +953,7 @@ function fireGun(dt){
   }
 }
 function combatStep(dt,pad){
+  stepBaron(dt);
   /* enemies circle */
   for(const e of enemies){
     if(!e.alive){e.respawn-=dt;if(e.respawn<=0)Object.assign(e,spawnEnemy(e.i));continue;}
@@ -747,7 +987,7 @@ function combatStep(dt,pad){
   for(const t of etracers){
     t.x+=t.vx*dt;t.y+=t.vy*dt;t.z+=t.vz*dt;t.life-=dt;
     if(!D.active&&S.airborne&&vlen([t.x-S.x,t.y-S.y,t.z-S.z])<AAA_HIT_R){
-      t.life=0;C.playerHp-=AAA_DAMAGE;beep(140,.15,'sawtooth',.08);
+      t.life=0;C.playerHp-=(t.dmg||AAA_DAMAGE);beep(140,.15,'sawtooth',.08);
       flash('HIT '+Math.max(0,C.playerHp)+'%');
       if(C.playerHp<=0){startDeath('被擊落');return;}
     }
@@ -808,7 +1048,7 @@ function combatStep(dt,pad){
       const ab=[t.x-px,t.y-py,t.z-pz],ap=[e.x-px,e.y-py,e.z-pz];
       const tt=clamp(vdot(ap,ab)/(vdot(ab,ab)||1),0,1);
       const d=vlen([px+ab[0]*tt-e.x,py+ab[1]*tt-e.y,pz+ab[2]*tt-e.z]);
-      if(d<(e.kind==='aaa'?13:9)){
+      if(d<(e.kind==='aaa'?13:isBoss(e)?11:9)){
         t.life=0;e.hp--;e.hitFlash=.25;beep(1500,.05,'square',.035);
         if(e.hp<=0)killEnemy(e,lastScreenPos[e.i]);
         else flash('HIT');
@@ -1113,7 +1353,7 @@ function drawCockpitHUD(){
       const dist=Math.hypot(dx,dz); if(dist>RANGE)continue;
       const px=rcx+relR/RANGE*(rw/2), py=rby-relF/RANGE*(rh*.92);
       const isLock=C.locked&&C.lockIdx===e.i, isDes=C.lockIdx===e.i;
-      hx.fillStyle=e.kind==='aaa'?'#ff9d3c':'#ffd76a';
+      hx.fillStyle=e.kind==='baron'?'#ff2a1e':e.kind==='mirage'?'#6ab4ff':e.kind==='f22'?'#e8e8f0':e.kind==='aaa'?'#ff9d3c':'#ffd76a';
       if(e.kind==='aaa')hx.fillRect(px-3,py-3,6,6);
       else{hx.beginPath();hx.moveTo(px,py-5);hx.lineTo(px+5,py);hx.lineTo(px,py+5);hx.lineTo(px-5,py);hx.closePath();hx.fill();}
       if(isDes){hx.strokeStyle=isLock?'#ff4b3e':'#ffd76a';hx.lineWidth=2;
@@ -1168,17 +1408,19 @@ function drawCockpitHUD(){
     for(let i=0;i<4;i++)hx.fillRect(MPX(-146),MPY(-189-i*80),MPX(-94)-MPX(-146),MPY(-131-i*80)-MPY(-189-i*80));
     hx.beginPath();hx.arc(MPX(-260),MPY(-260),Math.max(2.5,4*sc),0,Math.PI*2);hx.fill();
     for(let i=0;i<4;i++)hx.beginPath(),hx.arc(MPX(-185+(i%2)*34),MPY(40-Math.floor(i/2)*38),Math.max(1.8,3*sc),0,Math.PI*2),hx.fill();
-    /* runway + centreline + threshold */
-    hx.fillStyle='#c8ccd2';hx.fillRect(MPX(-16),MPY(-470),MPX(16)-MPX(-16),MPY(250)-MPY(-470));
+    /* apron + runway + centreline (same geometry as the 3D world) */
+    hx.fillStyle='rgba(150,155,150,.5)';
+    hx.fillRect(MPX(-62),MPY(-540),MPX(62)-MPX(-62),MPY(290)-MPY(-540));
+    hx.fillStyle='#c8ccd2';hx.fillRect(MPX(-22),MPY(-478),MPX(22)-MPX(-22),MPY(258)-MPY(-478));
     hx.strokeStyle='#20262c';hx.lineWidth=Math.max(1,1.4*sc);hx.setLineDash([4*sc,4*sc]);
-    hx.beginPath();hx.moveTo(MPX(0),MPY(-455));hx.lineTo(MPX(0),MPY(235));hx.stroke();hx.setLineDash([]);
+    hx.beginPath();hx.moveTo(MPX(0),MPY(-460));hx.lineTo(MPX(0),MPY(240));hx.stroke();hx.setLineDash([]);
     /* hangars east of runway + tower west */
     hx.fillStyle='#e0a458';
-    for(let i=0;i<3;i++)hx.fillRect(MPX(41),MPY(38-i*95),MPX(75)-MPX(41),MPY(82-i*95)-MPY(38-i*95));
-    hx.fillStyle='#7fd4ff';hx.fillRect(MPX(-57),MPY(115),Math.max(3,5*sc),Math.max(3,5*sc));
+    for(let i=0;i<3;i++)hx.fillRect(MPX(75),MPY(38-i*95),MPX(109)-MPX(75),MPY(82-i*95)-MPY(38-i*95));
+    hx.fillStyle='#7fd4ff';hx.fillRect(MPX(-97),MPY(45),MPX(-87)-MPX(-97),MPY(55)-MPY(45));
     hx.font='800 '+Math.max(9,10*sc)+'px ui-monospace,monospace';hx.textAlign='left';
     hx.fillStyle=G;hx.fillText('N',mx+4*sc,my+12*sc);
-    hx.fillText('RWY',MPX(22),MPY(250));
+    hx.fillText('RWY36',MPX(26),MPY(258));
     /* enemy / AAA points, synced live */
     for(const e of allTargets()){
       if(!e.alive)continue;
@@ -1264,7 +1506,7 @@ function frame(now){
     cam=[S.x-fwd[0]*back+up[0]*upAmt,S.y-fwd[1]*back+up[1]*upAmt,S.z-fwd[2]*back+up[2]*upAmt];
     if(cam[1]<terrainH(cam[0],cam[2])+1.6)cam[1]=terrainH(cam[0],cam[2])+1.6;
   }else{          /* cockpit */
-    cam=[S.x+fwd[0]*1.4+up[0]*.95,S.y+fwd[1]*1.4+up[1]*.95,S.z+fwd[2]*1.4+up[2]*.95];
+    cam=[S.x+fwd[0]*1.4+up[0]*1.25,S.y+fwd[1]*1.4+up[1]*1.25,S.z+fwd[2]*1.4+up[2]*1.25];
   }
   let view;
   if(D.active&&D.phase!=='boom'){
@@ -1293,6 +1535,7 @@ function frame(now){
   }
   drawShadow(S.x,S.y,S.z,S.yaw,1);
   for(const e of enemies)if(e.alive)drawShadow(e.x,e.y,e.z,e.yaw,1.55);
+  if(baron&&baron.alive)drawShadow(baron.x,baron.y,baron.z,baron.yaw,1.5);
   gl.depthMask(true);
   if(S.view===0){
     const model=matMul(trans(S.x,S.y,S.z),R);
@@ -1311,6 +1554,17 @@ function frame(now){
     const ER=matMul(rotY(e.yaw),matMul(rotX(e.pitch),rotZ(-e.roll)));
     const s=e.hitFlash>0?1.72:1.55;
     draw(enemyBuf,matMul(VP,matMul(trans(e.x,e.y,e.z),matMul(ER,scaleM(s,s,s)))));
+  }
+  /* Red Baron biplane + spinning propeller */
+  if(baron&&baron.alive){
+    const BR=matMul(rotY(baron.yaw),matMul(rotX(baron.pitch),rotZ(-baron.roll)));
+    const bs=BOSS[baron.kind].scale*(baron.hitFlash>0?1.1:1);
+    const BM=matMul(trans(baron.x,baron.y,baron.z),matMul(BR,scaleM(bs,bs,bs)));
+    draw(baron.kind==='mirage'?mirageBuf:baron.kind==='f22'?f22Buf:baronBuf,matMul(VP,BM));
+    if(baron.kind==='baron'){
+      const PM=matMul(BM,matMul(trans(0,.12,-3.92),rotZ(baron.prop)));
+      gl.enable(gl.BLEND);draw(propBuf,matMul(VP,PM),.92);gl.disable(gl.BLEND);
+    }
   }
   /* missiles / tracers / particles as oriented boxes */
   function drawBox(buf,x,y,z,vx,vy,vz,sx,sy,sz){
@@ -1332,9 +1586,12 @@ function frame(now){
     draw(aaaTurretBuf,matMul(VP,matMul(trans(g.x,gy+4.6,g.z),matMul(TR,scaleM(sc,sc,sc)))));
   }
   for(const t of etracers)drawBox(boomBuf,t.x,t.y,t.z,t.vx,t.vy,t.vz,.3,.3,8);
-  /* target markers projected to screen */
+  /* target markers projected to screen, labels de-overlapped:
+     locked/designated first, then nearest; each label tries offsets
+     around its marker until its box clears the labels already placed. */
   const mk=document.getElementById('markers');
   let html='';lastScreenPos={};
+  const marks=[];
   for(const e of allTargets()){
     if(D.active||!e.alive)continue;
     const v=[e.x,e.y,e.z];
@@ -1346,9 +1603,29 @@ function frame(now){
     if(sx<-60||sx>innerWidth+60||sy<-60||sy>innerHeight+60)continue;
     lastScreenPos[e.i]=[sx,sy];
     const dist=Math.round(vlen(vsub(v,[S.x,S.y,S.z])));
-    const label=e.kind==='aaa'?('AAA '+(e.i-9)):('TGT '+(e.i+1));
-    html+='<div class="tgt'+(e.kind==='aaa'?' aaa':'')+(C.locked&&C.lockIdx===e.i?' locked':(C.lockIdx===e.i?' designated':''))+
-      '" style="left:'+sx+'px;top:'+sy+'px"><span>'+label+' '+dist+'m</span></div>';
+    const label=(isBoss(e)?BOSS[e.kind].label:e.kind==='aaa'?('AAA '+(e.i-9)):('TGT '+(e.i+1)))+' '+dist+'m';
+    marks.push({e,sx,sy,dist,label,
+      pri:(C.locked&&C.lockIdx===e.i)?0:(C.lockIdx===e.i?1:2)});
+  }
+  marks.sort((a,b)=>a.pri-b.pri||a.dist-b.dist);
+  const placed=[], CAND=[[0,0],[0,19],[0,-76],[72,0],[-72,0],[72,19],[-72,19],
+                          [0,38],[96,-38],[-96,-38],[0,-95],[120,10],[-120,10]];
+  for(const m of marks){
+    const w=Math.max(66,m.label.length*7), h=17;
+    let best=null;
+    for(const [ox,oy] of CAND){
+      let lx=m.sx+ox, ly=m.sy+46+oy;
+      lx=Math.max(w/2+4,Math.min(innerWidth-w/2-4,lx));
+      ly=Math.max(h/2+4,Math.min(innerHeight-h/2-4,ly));
+      const box={x0:lx-w/2,y0:ly-h/2,x1:lx+w/2,y1:ly+h/2};
+      const hit=placed.some(q=>box.x0<q.x1+3&&box.x1>q.x0-3&&box.y0<q.y1+3&&box.y1>q.y0-3);
+      if(!hit){best={lx,ly,box};break;}
+      if(!best)best={lx,ly,box};
+    }
+    placed.push(best.box);
+    const e=m.e, dx=Math.round(best.lx-m.sx), dy=Math.round(best.ly-(m.sy+46));
+    html+='<div class="tgt'+(e.kind==='aaa'?' aaa':isBoss(e)?' baron':'')+(C.locked&&C.lockIdx===e.i?' locked':(C.lockIdx===e.i?' designated':''))+
+      '" style="left:'+m.sx+'px;top:'+m.sy+'px"><span style="left:calc(50% + '+dx+'px);top:'+(38+dy)+'px">'+m.label+'</span></div>';
   }
   if(mk._h!==html){mk.innerHTML=html;mk._h=html;}
 }
