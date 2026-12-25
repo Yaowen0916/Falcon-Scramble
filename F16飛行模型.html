@@ -11,7 +11,7 @@
   canvas#gl{position:absolute;inset:0;width:100%;height:100%;display:block;background:linear-gradient(#79b7dd,#d9edf2 55%,#8aa06a)}
   #cockpitOverlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:2;display:none}
   body.cockpit #cockpitOverlay{display:block}
-  body.cockpit #title,body.cockpit #help{display:none}
+  body.cockpit #title{display:none}
   body.cockpit #hud{left:16px;transform:scale(.82);transform-origin:top left}
   #reticle,#lockMsg,#markers{z-index:3}
   #hudCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
@@ -20,10 +20,12 @@
   .panel{z-index:5;position:absolute;background:rgba(10,28,38,.78);border:1px solid rgba(190,230,220,.35);border-radius:14px;padding:12px 14px;backdrop-filter:blur(6px)}
   #title{display:none}
   #padToggle{z-index:6;position:absolute;right:16px;top:16px;width:38px;height:38px;padding:0;font-size:18px;border-radius:50%}
+  #infoToggle{z-index:6;position:absolute;left:16px;top:16px;height:38px;padding:0 14px;font-size:14px;border-radius:19px}
   #pad{display:none;top:62px}
   body.showPad #pad{display:block}
-  #help{display:none}
-  body.showPad #help{display:block}
+  #help{display:none;max-height:min(72vh,640px);overflow:auto}
+  body.showInfo #help{display:block}
+  #helpClose{float:right;padding:2px 9px;margin-left:10px}
   #title h1{margin:0;font-size:22px;letter-spacing:.12em;color:#ffd76a}
   #title p{margin:6px 0 0;font-size:13px;line-height:1.55;color:#cfe6df}
   #hud{left:50%;top:10px;transform:translateX(-50%);text-align:center;min-width:0;padding:6px 16px 8px;background:rgba(10,28,38,.45)}
@@ -101,6 +103,7 @@
 <div id="lockMsg"></div>
 <div id="markers"></div>
 
+<button id="infoToggle" title="展開操作說明" aria-expanded="false">資訊</button>
 <button id="padToggle" title="設定">⚙</button>
 <div class="panel" id="pad">
   <h2>設定</h2>
@@ -121,17 +124,19 @@
   <label>切換 index（Grip 27） <input id="btnTarget" type="number" min="0" max="63" value="26"></label>
   <div style="display:flex;gap:8px;margin-top:8px">
     <button id="calBtn">校準</button>
-    <button id="viewBtn">視角</button>
+    <button id="viewBtn">視角 C/F1</button>
     <button id="resetBtn">回跑道</button>
   </div>
   <div id="btnState" style="margin-top:6px;color:#cfe6df"></div>
 </div>
 
 <div class="panel" id="help">
-  <b>控制表（三種可同時使用）</b><br>
+  <button id="helpClose" title="收合">收合</button>
+  <b>操作說明（三種控制可同時使用）</b><br>
+  <b>視角</b>：<b>C 或 F1</b> 切換機艙／追尾視野；起飛與回跑道預設機艙視野。<br>
   <b>SOL-R1 / Viper</b>：搖桿俯仰/滾轉、Z 軸節流閥；<b>TG1 機槍（joy.cpl 24 = 瀏覽器 index 23）、握把頂鈕飛彈（joy.cpl 25 = index 24）</b>；切換目標 Grip joy.cpl 27 = index 26（面板可改號）、按鈕 3 視角、1 煞車<br>
   <b>Xbox</b>：左搖桿俯仰/滾轉、<b>RT 加油門、LT 減油門</b>；<b>A 機槍、B 飛彈、LB/RB 切換目標</b>、Y 視角、Start 暫停<br>
-  <b>鍵盤</b>：↑↓/W/S 俯仰、←→/A/D 滾轉、Q/E 偏航、Shift/Ctrl 油門；<b>Space 機槍、Enter/F 飛彈、Tab/T 切換目標</b>、C 視角、P 暫停、R 回跑道<br>
+  <b>鍵盤</b>：↑↓/W/S 俯仰、←→/A/D 滾轉、Q/E 偏航、Shift/Ctrl 油門；<b>Space 機槍、Enter/F 飛彈、Tab/T 切換目標</b>、<b>C/F1 視角</b>、P 暫停、R 回跑道、B 煞車<br>
   <b>戰鬥</b>：敵機或地面火炮（AAA）進準心，黃色瞄準中、紅色 LOCK 後發射追蹤飛彈；<b>鎖定保持不自動放棄</b>，目標擊毀或玩家按切換目標鍵才換（準心對準新目標時按切換鍵直接改鎖它，否則依序切換）；機槍可直接打，擊毀 +100。火炮射程 520m、射速約每秒一發、命中扣機體 2%
 </div>
 <div id="msg">55kt 起飛</div>
@@ -428,7 +433,7 @@ const keys={};
 let paused=false;
 function togglePause(){paused=!paused;flash(paused?'暫停':'');}
 addEventListener('keydown',e=>{keys[e.code]=true;
-  if(e.code==='KeyC'&&!e.repeat)toggleView();
+  if((e.code==='KeyC'||e.code==='F1')&&!e.repeat){e.preventDefault();toggleView();}
   if(e.code==='KeyR'&&!e.repeat)reset();
   if(e.code==='KeyP'&&!e.repeat&&typeof togglePause==='function')togglePause();
   if((e.code==='Enter'||e.code==='KeyF')&&!e.repeat&&typeof fireMissile==='function')fireMissile();
@@ -452,6 +457,11 @@ function applyView(){document.body.classList.toggle('cockpit',S.view===1);
 function toggleView(){S.view=(S.view+1)%2;applyView();}
 document.getElementById('viewBtn').onclick=toggleView;
 document.getElementById('padToggle').onclick=()=>document.body.classList.toggle('showPad');
+function setInfo(open){document.body.classList.toggle('showInfo',open);
+  document.getElementById('infoToggle').setAttribute('aria-expanded',open?'true':'false');
+  document.getElementById('infoToggle').textContent=open?'收合資訊':'資訊';}
+document.getElementById('infoToggle').onclick=()=>setInfo(!document.body.classList.contains('showInfo'));
+document.getElementById('helpClose').onclick=()=>setInfo(false);
 document.getElementById('resetBtn').onclick=reset;
 
 /* ---------- combat: 3 targets, reticle lock, missile, gun, score ---------- */
