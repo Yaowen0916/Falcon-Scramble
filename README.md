@@ -1,7 +1,7 @@
 # F16 Flight Model / F16飛行模型
 
 Original F-16 flight model game by JoeZ (Chang), web version.
-The source is a single HTML file: `F16飛行模型.html`.
+The source is a single HTML file: `F16-Flight-Model.html`.
 This repository previously held the Falcon Scramble research
 notes; it now holds the F16 Flight Model.
 
@@ -10,16 +10,16 @@ No Falcon game assets, ROMs, or original artwork are included.
 
 ## Play / 遊玩
 
-Download the Release zip and unzip it. Keep
-`F16飛行模型.html` and `機艙-overlay.png` in the same folder,
+Download the Release zip `F16-Flight-Model-web.zip` and unzip it. Keep
+`F16-Flight-Model.html` and `cockpit-overlay.png` in the same folder,
 then open the HTML file in a browser. Takeoff starts in
 cockpit view.
 
-下載 Release 壓縮檔並解壓，將 `F16飛行模型.html` 與
-`機艙-overlay.png` 放在同一資料夾，用瀏覽器開啟 HTML。
+下載 Release 壓縮檔 `F16-Flight-Model-web.zip` 並解壓，將 `F16-Flight-Model.html` 與
+`cockpit-overlay.png` 放在同一資料夾，用瀏覽器開啟 HTML。
 起飛時為機艙模式視野。C 切換追尾視野，F1 全資訊
 開關（控制裝置＋控制表全展開）。機艙 overlay 圖只在 Release
-壓縮檔內，不放在本 repo。
+壓縮檔內，不放在本 repo。所有檔名一律英文。
 
 - Keyboard: arrows/WASD pitch and roll, Q/E yaw, Shift/Ctrl
   throttle, Space gun, Enter/F missile, Tab/T switch target,
@@ -56,9 +56,9 @@ gun, +100 score.
 
 ## Source / 原始碼
 
-`F16飛行模型.html` is the whole game source (HTML/CSS/JS,
+`F16-Flight-Model.html` is the whole game source (HTML/CSS/JS,
 self-written WebGL, no external assets except the cockpit
-overlay PNG supplied in the Release zip).
+overlay PNG `cockpit-overlay.png` supplied in the Release zip).
 
 ## Thanks
 
