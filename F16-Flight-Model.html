@@ -70,6 +70,10 @@
   #pad input[type=number]{width:58px;background:#173746;color:#eaf4f2;border:1px solid #4d7a86;border-radius:6px;padding:2px 4px}
   .scoreFloat{position:absolute;transform:translate(-50%,-50%);font-size:34px;font-weight:900;color:#ffd76a;text-shadow:0 2px 10px #000,0 0 18px #ff9d0088;pointer-events:none;animation:scoreUp 1.5s ease-out forwards}
   @keyframes scoreUp{0%{opacity:0;margin-top:18px}15%{opacity:1}100%{opacity:0;margin-top:-72px}}
+  #deathFlash{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(circle at 50% 46%,rgba(255,246,200,.98) 0 12%,rgba(255,138,28,.88) 30%,rgba(120,18,4,.55) 62%,rgba(0,0,0,.25) 100%)}
+  #deathMsg{position:absolute;left:50%;top:24%;transform:translateX(-50%);z-index:6;pointer-events:none;text-align:center;font-weight:900;letter-spacing:.22em;color:#fff;text-shadow:0 3px 14px #000,0 0 28px #ff6a00;opacity:0;transition:opacity .18s}
+  #deathMsg .big{font-size:52px}#deathMsg .sub{font-size:19px;color:#ffd76a;margin-top:8px;letter-spacing:.34em}
+  body.dead #reticle,body.dead #lockMsg,body.dead #markers{opacity:0}
   @media(max-width:900px){#pad{width:250px}#help{max-width:300px;font-size:12px}#hud{min-width:270px}}
 </style>
 </head>
@@ -129,8 +133,9 @@
   <b>SOL-R1 / Viper</b>：搖桿俯仰/滾轉、Z 軸節流閥；<b>TG1 機槍（joy.cpl 24 = 瀏覽器 index 23）、握把頂鈕飛彈（joy.cpl 25 = index 24）</b>；切換目標 Grip joy.cpl 27 = index 26（面板可改號）、按鈕 3 視角、1 煞車<br>
   <b>Xbox</b>：左搖桿俯仰/滾轉、<b>RT 加油門、LT 減油門</b>；<b>A 機槍、B 飛彈、LB/RB 切換目標</b>、Y 視角、Start 暫停<br>
   <b>鍵盤</b>：↑↓/W/S 俯仰、←→/A/D 滾轉、Q/E 偏航、Shift/Ctrl 油門；<b>Space 機槍、Enter/F 飛彈、Tab/T 切換目標</b>、<b>C 視角、F1 全資訊</b>、P 暫停、R 回跑道、B 煞車<br>
-  <b>戰鬥</b>：敵機或地面火炮（AAA）進準心，黃色瞄準中、紅色 LOCK 後發射追蹤飛彈；<b>鎖定保持不自動放棄</b>，目標擊毀或玩家按切換目標鍵才換（準心對準新目標時按切換鍵直接改鎖它，否則依序切換）；機槍可直接打，擊毀 +100。火炮射程 520m、射速約每秒一發、命中扣機體 2%
+  <b>戰鬥</b>：敵機或地面火炮（AAA）進準心，黃色瞄準中、紅色 LOCK 後發射追蹤飛彈；<b>鎖定保持不自動放棄</b>，目標擊毀或玩家按切換目標鍵才換（準心對準新目標時按切換鍵直接改鎖它，否則依序切換）；機槍可直接打，擊毀 +100。火炮射程 520m、射速約每秒一發、命中扣機體 2%。機體歸零或重撞地會爆炸、跳傘，落地後自動回跑道
 </div>
+<div id="deathFlash"></div><div id="deathMsg"><div class="big"></div><div class="sub"></div></div>
 <div id="msg">55kt 起飛</div>
 <div class="panel" id="fps"></div>
 </div>
@@ -385,6 +390,34 @@ const worldBuf=makeBuf(buildWorld());
 const planeBuf=makeBuf(buildACEFighter([.72,.76,.80],[.30,.48,.68]));
 const enemyBuf=makeBuf(buildACEFighter([.62,.56,.44],[.95,.55,.14]));
 const shadowBuf=makeBuf(buildShadow());
+/* parachute + pilot (Falcon 3-style eject sequence): orange/white canopy,
+   shroud lines, seated pilot. Original low-poly geometry. */
+function buildChute(){
+  const b=new Builder(), orange=[.98,.45,.10], white=[.96,.95,.90],
+        suit=[.30,.42,.30], helmet=[.92,.92,.94], dark=[.12,.13,.15];
+  const seg=12,R=3.4;
+  for(let i=0;i<seg;i++){
+    const a0=i/seg*Math.PI*2,a1=(i+1)/seg*Math.PI*2, col=i%2?white:orange;
+    const p0=[Math.cos(a0)*R,0,Math.sin(a0)*R],p1=[Math.cos(a1)*R,0,Math.sin(a1)*R];
+    const q0=[Math.cos(a0)*R*.62,1.05,Math.sin(a0)*R*.62],q1=[Math.cos(a1)*R*.62,1.05,Math.sin(a1)*R*.62];
+    b.quad(p0,p1,q1,q0,col);
+    b.tri(q0,q1,[0,1.55,0],col);
+    if(i%2===0){ /* shroud line down to harness */
+      const mx=(p0[0]+p1[0])/2,mz=(p0[2]+p1[2])/2;
+      b.box(mx/2,-1.55,mz/2,Math.abs(mx)*.02+.05,3.1,Math.abs(mz)*.02+.05,dark);
+    }
+  }
+  b.box(0,-3.55,0,.62,.95,.5,suit);          // torso
+  b.box(0,-2.85,0,.5,.5,.5,helmet);          // helmet
+  b.box(0,-2.85,-.27,.42,.2,.06,dark);       // visor
+  b.box(-.22,-4.45,-.25,.24,.85,.3,suit);    // legs
+  b.box(.22,-4.45,-.25,.24,.85,.3,suit);
+  b.box(-.48,-3.5,0,.2,.8,.24,suit);         // arms up to risers
+  b.box(.48,-3.5,0,.2,.8,.24,suit);
+  b.box(0,-4.15,.28,.66,.55,.3,orange);      // seat pack
+  return new Float32Array(b.v);
+}
+const chuteBuf=makeBuf(buildChute());
 function boxBuf(col){const b=new Builder();b.box(0,0,0,1,1,1,col);return makeBuf(new Float32Array(b.v));}
 function buildAAAbase(){const b=new Builder();
   b.box(0,.5,0,15,1,15,[.55,.53,.48]);
@@ -516,7 +549,7 @@ function resetCombat(){
 }
 resetCombat();
 const _reset=reset;
-reset=function(){_reset();resetCombat();applyView();}; /* 回跑道回到機艙視角 */
+reset=function(){D.active=false;D.phase='';D.groundBoom=false;document.body.classList.remove('dead');deathText('','');_reset();resetCombat();applyView();}; /* 回跑道回到機艙視角 */
 document.getElementById('resetBtn').onclick=reset;
 
 /* tiny beeps (optional, created after user gesture) */
@@ -546,6 +579,96 @@ function explode(e){
       size:1.4+Math.random()*2.6,smoke:Math.random()<.4});
   }
 }
+/* ---------- player death: explosion -> eject -> parachute -> reset ----------
+   Falcon 3 feel: fireball + shake, view pulls to chase, canopy opens,
+   pilot drifts down swaying, touchdown pauses, then back to runway. */
+const D={active:false,phase:'',t:0,reason:'',x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,sway:0,shake:0,flash:0};
+function boomSound(){
+  try{
+    if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    const n=AC.sampleRate*1.1,buf=AC.createBuffer(1,n,AC.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,1.8);
+    const src=AC.createBufferSource();src.buffer=buf;
+    const f=AC.createBiquadFilter();f.type='lowpass';
+    f.frequency.setValueAtTime(900,AC.currentTime);
+    f.frequency.exponentialRampToValueAtTime(70,AC.currentTime+1);
+    const g=AC.createGain();g.gain.value=.5;
+    src.connect(f).connect(g).connect(AC.destination);src.start();
+  }catch(e){}
+}
+function deathText(big,sub){
+  const el=document.getElementById('deathMsg');
+  el.querySelector('.big').textContent=big;
+  el.querySelector('.sub').textContent=sub||'';
+  el.style.opacity=big?'1':'0';
+}
+function bigExplode(x,y,z,scale){
+  for(let k=0;k<170;k++){
+    const a=Math.random()*Math.PI*2,b=(Math.random()-.5)*Math.PI,sp=(16+Math.random()*52)*scale;
+    particles.push({x,y,z,vx:Math.cos(a)*Math.cos(b)*sp,vy:Math.sin(b)*sp+10*scale,
+      vz:Math.sin(a)*Math.cos(b)*sp,life:1.2+Math.random()*1.6,
+      size:(1.8+Math.random()*3.6)*scale,smoke:Math.random()<.45});
+  }
+}
+function startDeath(reason){
+  if(D.active)return;
+  const{fwd}=playerFwd();
+  Object.assign(D,{active:true,phase:'boom',t:0,reason,
+    x:S.x,y:S.y,z:S.z,vx:fwd[0]*S.speed*.55,vy:Math.max(6,fwd[1]*S.speed*.4+9),
+    vz:fwd[2]*S.speed*.55,yaw:S.yaw,sway:Math.random()*6,shake:1,flash:1});
+  C.playerHp=0;S.view=0;applyView();
+  document.body.classList.add('dead');
+  bigExplode(S.x,S.y,S.z,1.25);
+  boomSound();beep(90,.7,'sawtooth',.12);
+  deathText(reason,'EJECT');
+  flash(reason);
+}
+function stepDeath(dt){
+  if(!D.active)return;
+  D.t+=dt;D.shake=Math.max(0,D.shake-dt*.75);D.flash=Math.max(0,D.flash-dt*1.7);
+  const ground=terrainH(D.x,D.z);
+  if(D.phase==='boom'){
+    /* burning wreck tumbles on, pilot thrown clear */
+    S.x+=D.vx*dt;S.z+=D.vz*dt;S.y+=D.vy*dt;D.vy-=22*dt;
+    S.roll+=dt*3.4;S.pitch=clamp(S.pitch-dt*.9,-1.1,.4);S.speed=Math.max(0,S.speed-55*dt);
+    D.x=S.x;D.y=S.y+2.5;D.z=S.z;
+    if(Math.random()<.9)particles.push({x:S.x,y:S.y,z:S.z,vx:(Math.random()-.5)*6,
+      vy:3+Math.random()*5,vz:(Math.random()-.5)*6,life:.9+Math.random(),
+      size:2+Math.random()*2.6,smoke:Math.random()<.55});
+    const gy=terrainH(S.x,S.z)+1.2;
+    if(S.y<=gy){S.y=gy;if(!D.groundBoom){D.groundBoom=true;bigExplode(S.x,gy+2,S.z,1.5);
+      D.shake=Math.max(D.shake,.85);D.flash=Math.max(D.flash,.8);boomSound();}}
+    if(D.t>1.15){
+      D.phase='chute';D.t=0;D.vy=-3;
+      D.vx*=.22;D.vz*=.22;
+      if(D.y<ground+16)D.y=ground+16;      /* canopy needs a little air */
+      deathText('跳傘','PARACHUTE');
+      beep(520,.25,'sine',.05);
+    }
+  }else if(D.phase==='chute'){
+    D.sway+=dt*1.5;
+    const alt=D.y-terrainH(D.x,D.z);
+    const sink=-Math.max(5.2,Math.min(24,alt*.14)); /* fast high, gentle low */
+    D.vy+=(sink-D.vy)*Math.min(1,dt*1.6);
+    D.vx*=Math.pow(.55,dt);D.vz*=Math.pow(.55,dt);
+    D.x+=(D.vx+Math.sin(D.sway)*2.2)*dt;
+    D.z+=(D.vz+Math.cos(D.sway*.83)*1.7)*dt;
+    D.y+=D.vy*dt;D.yaw+=Math.sin(D.sway)*dt*.22;
+    if(D.t>1.6)deathText('','');
+    if(D.y<=terrainH(D.x,D.z)+4.9){
+      D.y=terrainH(D.x,D.z)+4.9;D.phase='landed';D.t=0;
+      deathText('安全落地','TOUCHDOWN');
+      flash('安全落地');
+    }
+  }else if(D.phase==='landed'){
+    if(D.t>1.7){
+      D.active=false;D.phase='';D.groundBoom=false;
+      document.body.classList.remove('dead');
+      deathText('','');reset();flash('回跑道');
+    }
+  }
+}
 function killEnemy(e,screenPos){
   if(!e.alive)return;
   e.alive=false;e.respawn=e.kind==='aaa'?10:6;explode(e);
@@ -562,6 +685,7 @@ function killEnemy(e,screenPos){
 }
 let lastScreenPos={};
 function fireMissile(){
+  if(D.active)return;
   if(C.missiles<=0){flash('MSL 0');return;}
   const lt=targetById(C.lockIdx);
   if(!C.locked||!lt||!lt.alive){
@@ -622,10 +746,10 @@ function combatStep(dt,pad){
   }
   for(const t of etracers){
     t.x+=t.vx*dt;t.y+=t.vy*dt;t.z+=t.vz*dt;t.life-=dt;
-    if(S.airborne&&vlen([t.x-S.x,t.y-S.y,t.z-S.z])<AAA_HIT_R){
+    if(!D.active&&S.airborne&&vlen([t.x-S.x,t.y-S.y,t.z-S.z])<AAA_HIT_R){
       t.life=0;C.playerHp-=AAA_DAMAGE;beep(140,.15,'sawtooth',.08);
       flash('HIT '+Math.max(0,C.playerHp)+'%');
-      if(C.playerHp<=0){reset();flash('擊落');return;}
+      if(C.playerHp<=0){startDeath('被擊落');return;}
     }
   }
   etracers=etracers.filter(t=>t.life>0);
@@ -652,7 +776,7 @@ function combatStep(dt,pad){
   }
   /* locked or aiming off-reticle: hold designation and progress as-is */
   /* weapons */
-  const gunHeld=!!keys.Space||!!(pad&&pad.gun);
+  const gunHeld=!D.active&&(!!keys.Space||!!(pad&&pad.gun));
   if(gunHeld&&S.airborne)fireGun(dt); else C.gunCd=Math.min(C.gunCd,0);
   /* missiles homing */
   for(const m of missiles){
@@ -888,7 +1012,7 @@ function step(dt,pad){
     if(S.stall)S.y-=(55-S.speed*1.944)*.09*dt;   // stall sink, push throttle
     if(S.y<=groundY){
       S.y=groundY;
-      if(S.pitch<-.18||S.roll>.7){reset();flash('重落地');return;}
+      if(S.pitch<-.18||Math.abs(S.roll)>.7||fwd[1]*S.speed<-20){startDeath('撞機');return;}
       S.airborne=false;S.pitch=0;S.roll=0;flash('落地');
     }
   }
@@ -1096,7 +1220,7 @@ function frame(now){
   dt=Math.min(dt,.1);acc+=dt;
   const pad=pollPad();
   if(paused)acc=0;
-  while(acc>=DT){step(DT,pad);combatStep(DT,pad);acc-=DT;}
+  while(acc>=DT){if(D.active)stepDeath(DT);else step(DT,pad);combatStep(DT,pad);acc-=DT;}
   frames++;
   if(now-fpsT>=500){
     document.getElementById('fps').textContent=Math.round(frames*1000/(now-fpsT));
@@ -1131,14 +1255,30 @@ function frame(now){
   const R=matMul(rotY(S.yaw),matMul(rotX(S.pitch),rotZ(-S.roll)));
   const fwd=xform(R,[0,0,-1]),up=xform(R,[0,1,0]);
   let cam;
-  if(S.view===0){ /* chase */
+  if(D.active&&D.phase!=='boom'){ /* watch the parachute come down */
+    const back=26;
+    cam=[D.x+Math.sin(D.yaw)*back,D.y+3.5,D.z+Math.cos(D.yaw)*back];
+    if(cam[1]<terrainH(cam[0],cam[2])+2)cam[1]=terrainH(cam[0],cam[2])+2;
+  }else if(S.view===0){ /* chase */
     const back=17,upAmt=5.2;
     cam=[S.x-fwd[0]*back+up[0]*upAmt,S.y-fwd[1]*back+up[1]*upAmt,S.z-fwd[2]*back+up[2]*upAmt];
     if(cam[1]<terrainH(cam[0],cam[2])+1.6)cam[1]=terrainH(cam[0],cam[2])+1.6;
   }else{          /* cockpit */
     cam=[S.x+fwd[0]*1.4+up[0]*.95,S.y+fwd[1]*1.4+up[1]*.95,S.z+fwd[2]*1.4+up[2]*.95];
   }
-  const view=matMul(rotZ(S.roll),matMul(rotX(-S.pitch),matMul(rotY(-S.yaw),trans(-cam[0],-cam[1],-cam[2]))));
+  let view;
+  if(D.active&&D.phase!=='boom'){
+    const dx=D.x-cam[0],dy=(D.y-2)-cam[1],dz=D.z-cam[2];
+    const lookYaw=Math.atan2(-dx,-dz),lookPitch=Math.atan2(dy,Math.hypot(dx,dz));
+    view=matMul(rotX(-lookPitch),matMul(rotY(-lookYaw),trans(-cam[0],-cam[1],-cam[2])));
+  }else{
+    view=matMul(rotZ(S.roll),matMul(rotX(-S.pitch),matMul(rotY(-S.yaw),trans(-cam[0],-cam[1],-cam[2]))));
+  }
+  if(D.shake>0){ /* explosion shake, decays */
+    const sh=D.shake*D.shake*.55;
+    view=matMul(trans((Math.random()-.5)*sh,(Math.random()-.5)*sh,0),view);
+  }
+  document.getElementById('deathFlash').style.opacity=D.flash.toFixed(3);
   const VP=matMul(P,view);
   draw(worldBuf,VP);
   /* ACE-style ground shadows: silhouette on terrain, grows and fades with altitude */
@@ -1157,6 +1297,13 @@ function frame(now){
   if(S.view===0){
     const model=matMul(trans(S.x,S.y,S.z),R);
     draw(planeBuf,matMul(VP,model));
+  }
+  if(D.active&&D.phase!=='boom'){
+    const collapse=D.phase==='landed'?Math.max(.18,1-D.t*1.4):1;
+    const sway=D.phase==='chute'?Math.sin(D.sway)*.16:0;
+    const CM=matMul(trans(D.x,D.y,D.z),matMul(rotY(D.yaw),matMul(rotZ(sway),scaleM(1.5,1.5*collapse,1.5))));
+    draw(chuteBuf,matMul(VP,CM));
+    drawShadow(D.x,D.y,D.z,D.yaw,.5);
   }
   /* enemies (fictional, orange) scaled up for visibility */
   for(const e of enemies){
@@ -1189,7 +1336,7 @@ function frame(now){
   const mk=document.getElementById('markers');
   let html='';lastScreenPos={};
   for(const e of allTargets()){
-    if(!e.alive)continue;
+    if(D.active||!e.alive)continue;
     const v=[e.x,e.y,e.z];
     const cx=VP[0]*v[0]+VP[4]*v[1]+VP[8]*v[2]+VP[12];
     const cy=VP[1]*v[0]+VP[5]*v[1]+VP[9]*v[2]+VP[13];
