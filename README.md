@@ -19,7 +19,7 @@ JoeZ（Chang）原創 F-16／F/A-18／MiG-29 飛行模型網頁遊戲。
 
 - **1: F-16 Falcon** — flat airfield runway takeoff.
 - **2: F/A-18 Hornet** — sea carrier catapult takeoff; trap back
-- **3: MiG-29 Fulcrum** — peninsula airfield takeoff (another peninsula in the south-west sea, sea on both sides of the runway); left radar, right weapons, centre attitude, metric HUD (km/h, m).
+- **3: MiG-29 Fulcrum** — peninsula airfield takeoff (base layout west to east: sea carrier F/A-18 - land airfield F-16 - mountain range - peninsula MiG-29 east of the mountains, sea on both sides of the runway); left radar, right weapons, centre attitude, metric HUD (km/h, m).
   aboard (arrestor wire) for +200, ditching in the sea is a crash.
 - Selection is only before takeoff; once rolling, the panel hides
   and 1/2 no longer switch. Ground set, takeoff, landing and crash
@@ -39,7 +39,7 @@ JoeZ（Chang）原創 F-16／F/A-18／MiG-29 飛行模型網頁遊戲。
 
 - **1：F-16 Falcon** 平地機場跑道起飛。
 - **2：F/A-18 Hornet** 海上航母彈射起飛；降落攔截索勾住 +200，
-- **3：MiG-29 Fulcrum** — 半島機場起飛（西南海邊另外一個半島，跑道兩側是海）；左雷達、右武器、中央水平儀，HUD 公里／公尺。
+- **3：MiG-29 Fulcrum** — 半島機場起飛（基地布局由西到東：海上航母 F/A-18—陸地機場 F-16—山脈分隔—半島 MiG-29 在山脈東側，跑道兩側是海）；左雷達、右武器、中央水平儀，HUD 公里／公尺。
   墜海算墜毀。
 - 只能起飛前選機，開始滑跑後面板隱藏、按 1／2 不能換。地面、
   起飛、降落、墜毀判定跟著選機一步切換。
@@ -82,16 +82,28 @@ missiles, gun, +100 score. Shot down or crashing: explosion,
 fire, shake, pilot ejects under a cone parachute (Falcon 3 style),
 lands, and returns to the runway/deck.
 
-Boss ladder: 1000 points Red Baron, 3000 Mirage 2000, 5000 F-22;
-beat a boss for +500 and missiles +20/+30/+40; repeats every 5000.
+Bosses in era order: Red Baron (1916), A6M Zero (1939), P-51 (1940),
+N1K2-J Shiden Kai (1943), F-104 (1954), F-15 (1972), Su-27 (1977),
+Mirage 2000 (1978), F-22 (1997). When your missiles run out the next
+boss appears; naval types launch from the carrier, US Air Force types
+from the base runway, the rest from the peninsula airfield. WWII bosses
+are weakest, 4th-generation jets stronger, the F-22 chase strongest.
+Beat a boss for +500 and missiles refilled to 8. After the final boss
+you are low on fuel: land on a runway or the carrier deck and stop for
+MISSION SUCCESS (+1000), then the era cycle repeats.
 
 機艙 HUD、雷達、水平儀、跑道／航母地圖、多邊形建築、地面
 防空砲、敵機、飛機影子、追蹤飛彈、機槍、擊落 +100。被擊落
 或撞機：爆炸起火震動，飛行員錐狀傘跳傘（Falcon 3 的感覺），
 落地回跑道／甲板。
 
-魔王階梯：1000 分紅爵士、3000 分幻象2000、5000 分 F22；
-擊敗 +500，飛彈追加 20／30／40 枚，每 5000 分循環。
+魔王年代順序：紅爵士（1916）→零式艦上戰鬥機（1939）→P-51（1940）→
+紫電改（1943）→F-104（1954）→F-15（1972）→Su-27（1977）→
+幻象2000（1978）→F-22（1997）。飛彈用盡時下一位魔王出現；海軍款
+由航母起飛、美系空軍款由基地跑道起飛、其他由半島機場起飛。
+二戰魔王最弱、四代稍強、F-22 追擊最強。擊敗 +500，飛彈補滿 8 枚。
+打完最後魔王後油料不足，降落跑道或航母甲板停穩顯示「任務成功」
++1000，之後年代循環再來。
 
 Trilingual UI: Traditional Chinese / English / Japanese, top-right
 button cycles 繁中 → EN → 日本語, choice remembered, `?lang=` works.
@@ -139,6 +151,18 @@ The MiG-29 HUD symbology sits about three character heights
 lower inside the glass, reticle centre lowered with it.
 
 MiG-29 HUD 綠字在玻璃內再往下移約三字高，準心中心同步下移。
+
+Boss models rebuilt to their real planforms: A6M Zero (elliptical
+wing, long framed greenhouse canopy, hinomaru, 3-blade prop), P-51
+Mustang (bubble canopy, dorsal fillet, invasion stripes, belly
+radiator scoop, 4-blade prop) and Su-27 Flanker (long drooped nose,
+LERX, widely spaced twin engines with tail sting, tall twin fins,
+blue camo, red stars).
+
+魔王模型依真機平面圖重做：零式橢圓翼、長框溫室座艙、日之丸、
+三葉螺旋槳；P-51 泡艙、背鰭、入侵條紋、腹下散熱器、四葉
+螺旋槳；Su-27 長下垂機鼻、邊條翼、寬距雙發尾刺、高雙垂尾、
+藍迷彩紅星。
 
 ## Thanks / 致謝
 
