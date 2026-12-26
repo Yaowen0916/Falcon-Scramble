@@ -1,6 +1,6 @@
 # F16+F18 Flight Model / F16+F18 飛行模型
 
-Original F-16 / F/A-18 flight model game by JoeZ (Chang), web version.
+Original F-16 / F/A-18 / MiG-29 flight model game by JoeZ (Chang), web version.
 Play online: https://yaowen0916.github.io/Falcon-Scramble/
 
 The source is a single HTML file: `Falcon-Scramble.html`
@@ -8,7 +8,7 @@ The source is a single HTML file: `Falcon-Scramble.html`
 GitHub Pages). Fictional aircraft and scenery, flat-polygon style.
 No Falcon game assets, ROMs, or original artwork are included.
 
-JoeZ（Chang）原創 F-16／F/A-18 飛行模型網頁遊戲。
+JoeZ（Chang）原創 F-16／F/A-18／MiG-29 飛行模型網頁遊戲。
 線上遊玩：https://yaowen0916.github.io/Falcon-Scramble/
 
 原始碼是單一 HTML 檔 `Falcon-Scramble.html`（座艙圖已嵌入，
@@ -19,6 +19,7 @@ JoeZ（Chang）原創 F-16／F/A-18 飛行模型網頁遊戲。
 
 - **1: F-16 Falcon** — flat airfield runway takeoff.
 - **2: F/A-18 Hornet** — sea carrier catapult takeoff; trap back
+- **3: MiG-29 Fulcrum** — peninsula airfield takeoff (another peninsula in the south-west sea, sea on both sides of the runway); left radar, right weapons, centre attitude, metric HUD (km/h, m).
   aboard (arrestor wire) for +200, ditching in the sea is a crash.
 - Selection is only before takeoff; once rolling, the panel hides
   and 1/2 no longer switch. Ground set, takeoff, landing and crash
@@ -38,6 +39,7 @@ JoeZ（Chang）原創 F-16／F/A-18 飛行模型網頁遊戲。
 
 - **1：F-16 Falcon** 平地機場跑道起飛。
 - **2：F/A-18 Hornet** 海上航母彈射起飛；降落攔截索勾住 +200，
+- **3：MiG-29 Fulcrum** — 半島機場起飛（西南海邊另外一個半島，跑道兩側是海）；左雷達、右武器、中央水平儀，HUD 公里／公尺。
   墜海算墜毀。
 - 只能起飛前選機，開始滑跑後面板隱藏、按 1／2 不能換。地面、
   起飛、降落、墜毀判定跟著選機一步切換。
@@ -105,6 +107,38 @@ the other player shows as P2 and can be locked and shot for +100.
 雙人連線（WebRTC）：房主按「連線」再按「開房間」，複製邀請
 連結傳給朋友，朋友點連結自動加入。位置、姿態、分數、擊中
 即時同步，對方標記 P2，可鎖定射擊，擊落 +100。
+
+Airport-city highway: an elevated four-lane dual carriageway with
+traffic runs from the interchange east of the F-16 airfield, across
+the river, to the city-south interchange by the 101 tower (HWY on
+the map). AAA and hostile patrols guard the MiG-29 peninsula
+airfield, so expect air and ground fire after takeoff. Three attack
+helicopters sit parked on the west helipads, rotors turning at
+ground idle.
+
+機場到市區高速公路：高架雙向四車道有車流，從 F-16 機場東側
+交流道跨河連到 101 市區南側交流道（地圖標示 HWY）。MiG-29
+半島機場周邊有防空砲與敵機巡邏，起飛後注意空中與地面攻擊。
+半島機場西側停機坪停放三架戰鬥直升機，旋翼慢轉。
+
+The MiG-29 HUD pillar slits are filled with dark fuselage colour,
+and the MiG-29 HUD symbology is scaled and centred inside the
+measured HUD glass between the pillar inner edges.
+
+MiG-29 HUD 柱子中間的透明白線已補機身暗色，HUD 綠字縮放並
+置中在柱子內緣之間的玻璃內，準心在玻璃中心。
+
+The metal glareshield below the MiG-29 HUD is opaque: the
+transparent slit between its top arc and the black shield body
+is filled with dark metal colour.
+
+MiG-29 HUD 下方金屬儀表罩不透光：上緣弧線與黑色罩體之間的
+透明縫已填暗金屬色。
+
+The MiG-29 HUD symbology sits about three character heights
+lower inside the glass, reticle centre lowered with it.
+
+MiG-29 HUD 綠字在玻璃內再往下移約三字高，準心中心同步下移。
 
 ## Thanks / 致謝
 
