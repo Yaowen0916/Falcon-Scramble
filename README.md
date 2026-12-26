@@ -19,7 +19,7 @@ JoeZ（Chang）原創 F-16／F/A-18／MiG-29 飛行模型網頁遊戲。
 
 - **1: F-16 Falcon** — flat airfield runway takeoff.
 - **2: F/A-18 Hornet** — sea carrier catapult takeoff; trap back
-- **3: MiG-29 Fulcrum** — peninsula airfield takeoff (base layout west to east: sea carrier F/A-18 - land airfield F-16 - mountain range - peninsula MiG-29 east of the mountains, sea on both sides of the runway); left radar, right weapons, centre attitude, metric HUD (km/h, m).
+- **3: MiG-29 Fulcrum** — peninsula airfield takeoff (base layout west to east: sea carrier F/A-18 - land airfield F-16 - mountain range - artificial-peninsula MiG-29 east of the mountains, inspired by Japan's Kansai airport: the whole island is the airport, the runway fills it, sea on both sides); left radar, right weapons, centre attitude, metric HUD (km/h, m).
   aboard (arrestor wire) for +200, ditching in the sea is a crash.
 - Selection is only before takeoff; once rolling, the panel hides
   and 1/2 no longer switch. Ground set, takeoff, landing and crash
@@ -39,7 +39,7 @@ JoeZ（Chang）原創 F-16／F/A-18／MiG-29 飛行模型網頁遊戲。
 
 - **1：F-16 Falcon** 平地機場跑道起飛。
 - **2：F/A-18 Hornet** 海上航母彈射起飛；降落攔截索勾住 +200，
-- **3：MiG-29 Fulcrum** — 半島機場起飛（基地布局由西到東：海上航母 F/A-18—陸地機場 F-16—山脈分隔—半島 MiG-29 在山脈東側，跑道兩側是海）；左雷達、右武器、中央水平儀，HUD 公里／公尺。
+- **3：MiG-29 Fulcrum** — 半島機場起飛（基地布局由西到東：海上航母 F/A-18—陸地機場 F-16—山脈分隔—人工半島 MiG-29 在山脈東側，靈感來自日本關西機場，整個島以機場為主、跑道用滿半島、兩側是海）；左雷達、右武器、中央水平儀，HUD 公里／公尺。
   墜海算墜毀。
 - 只能起飛前選機，開始滑跑後面板隱藏、按 1／2 不能換。地面、
   起飛、降落、墜毀判定跟著選機一步切換。
@@ -122,11 +122,14 @@ the other player shows as P2 and can be locked and shot for +100.
 
 Airport-city highway: an elevated four-lane dual carriageway with
 traffic runs from the interchange east of the F-16 airfield, across
-the river, to the city-south interchange by the 101 tower (HWY on
-the map). Eight target aircraft are concentrated four over the
+the river, to the city-south interchange by the 101 tower, then
+east through the mountain tunnel (Hsuehshan-style bore under the
+ridge), out the other side on a viaduct over the land north of
+the peninsula (the bay there is filled land joining the
+mountain foothills to the peninsula north end), to the office centre at the north end of the artificial
+peninsula, where the road ends (few roads on the island, the runway fills it) (HWY on the map, tunnel dashed TUN). Eight target aircraft are concentrated four over the
 land and four over the peninsula, with none around the carrier
-(F/A-18 stays Easy); AAA is three sites in the land city and
-three on the peninsula. Auto-land (digit key 0 or the on-screen button; press 0 again
+(F/A-18 stays Easy); AAA is three turrets in each of four zones: land base (F-16 faction), carrier escorts (F/A-18 faction) and artificial peninsula (MiG-29 faction) fire only on visiting aircraft and cannot be locked or shot down by their own side; the three city turrets belong to no faction, fire on every aircraft, and anyone may shoot them down. Auto-land (digit key 0 or the on-screen button; press 0 again
 to cancel): tired, or after beating the boss, the PC flies you
 home to your own base, lands and stops; in the low-fuel finale
 an arrow points home and auto-landing completes the mission. Three attack
@@ -134,13 +137,14 @@ helicopters sit parked on the west helipads, rotors turning at
 ground idle.
 
 機場到市區高速公路：高架雙向四車道有車流，從 F-16 機場東側
-交流道跨河連到 101 市區南側交流道（地圖標示 HWY）。MiG-29
+交流道跨河連到 101 市區南側交流道，再往東穿入山脈雪隧，
+另一邊出來跨半島北邊陸地高架接到半島（北邊海灣已填成陸地，連接山麓與半島北端），到人工半島北端的辦公中心就停（島上公路不多，跑道用滿整個半島）（地圖標示 HWY，隧道段白色虛線 TUN）。MiG-29
 靶機共八架，集中陸地上空四架、半島上空四架，航母周邊沒有，
-F/A-18 保持 Easy；防空砲陸地市區三座、半島三座。自動降落
+F/A-18 保持 Easy；防空砲四區各三座：陸地基地（F-16 陣營）、航母護衛艦（F/A-18 陣營）、人工半島（MiG-29 陣營）只打外來飛機，自己陣營不打也不能被自己鎖定打掉；市區三座不屬於任何陣營，打所有飛機，任何飛機都可以打掉它。自動降落
 （數字鍵 0 或畫面按鈕，再按 0 解除）：玩累或打敗魔王後由
 PC 控制飛回自己的基地降落停穩；油料不足時箭頭指向所屬
 基地，自動降落一樣達成任務。
-半島機場西側停機坪停放三架戰鬥直升機，旋翼慢轉。
+半島機場西側停機坪停放三架戰鬥直升機，旋翼慢轉。人工半島外圍有軍事防禦建築：海堤迷彩裝甲帶、八座碉堡（射擊孔朝海、斜紋裝甲線）、三座防空砲工事平台與南端兩座海岸砲塔。
 
 The MiG-29 HUD pillar slits are filled with dark fuselage colour,
 and the MiG-29 HUD symbology is scaled and centred inside the
