@@ -88,7 +88,7 @@ Mirage 2000 (1978), F-22 (1997). When your missiles run out the next
 boss appears; naval types launch from the carrier, US Air Force types
 from the base runway, the rest from the peninsula airfield. WWII bosses
 are weakest, 4th-generation jets stronger, the F-22 chase strongest.
-Beat a boss for +500 and missiles refilled to 8. After the final boss
+Missile loadout: F-16 6, F/A-18 8, MiG-29 6; when missiles run out the next boss appears. Beat a boss for +500 and missiles refilled to your aircraft's loadout. After the final boss
 you are low on fuel: land on a runway or the carrier deck and stop for
 MISSION SUCCESS (+1000), then the era cycle repeats.
 
@@ -101,7 +101,7 @@ MISSION SUCCESS (+1000), then the era cycle repeats.
 紫電改（1943）→F-104（1954）→F-15（1972）→Su-27（1977）→
 幻象2000（1978）→F-22（1997）。飛彈用盡時下一位魔王出現；海軍款
 由航母起飛、美系空軍款由基地跑道起飛、其他由半島機場起飛。
-二戰魔王最弱、四代稍強、F-22 追擊最強。擊敗 +500，飛彈補滿 8 枚。
+二戰魔王最弱、四代稍強、F-22 追擊最強。飛彈掛載 F-16 6 枚、F/A-18 8 枚、MiG-29 6 枚，飛彈用盡魔王出現；擊敗 +500，飛彈補滿各自掛載。
 打完最後魔王後油料不足，降落跑道或航母甲板停穩顯示「任務成功」
 +1000，之後年代循環再來。
 
@@ -123,14 +123,23 @@ the other player shows as P2 and can be locked and shot for +100.
 Airport-city highway: an elevated four-lane dual carriageway with
 traffic runs from the interchange east of the F-16 airfield, across
 the river, to the city-south interchange by the 101 tower (HWY on
-the map). AAA and hostile patrols guard the MiG-29 peninsula
-airfield, so expect air and ground fire after takeoff. Three attack
+the map). Eight target aircraft are concentrated four over the
+land and four over the peninsula, with none around the carrier
+(F/A-18 stays Easy); AAA is three sites in the land city and
+three on the peninsula. Auto-land (digit key 0 or the on-screen button; press 0 again
+to cancel): tired, or after beating the boss, the PC flies you
+home to your own base, lands and stops; in the low-fuel finale
+an arrow points home and auto-landing completes the mission. Three attack
 helicopters sit parked on the west helipads, rotors turning at
 ground idle.
 
 機場到市區高速公路：高架雙向四車道有車流，從 F-16 機場東側
 交流道跨河連到 101 市區南側交流道（地圖標示 HWY）。MiG-29
-半島機場周邊有防空砲與敵機巡邏，起飛後注意空中與地面攻擊。
+靶機共八架，集中陸地上空四架、半島上空四架，航母周邊沒有，
+F/A-18 保持 Easy；防空砲陸地市區三座、半島三座。自動降落
+（數字鍵 0 或畫面按鈕，再按 0 解除）：玩累或打敗魔王後由
+PC 控制飛回自己的基地降落停穩；油料不足時箭頭指向所屬
+基地，自動降落一樣達成任務。
 半島機場西側停機坪停放三架戰鬥直升機，旋翼慢轉。
 
 The MiG-29 HUD pillar slits are filled with dark fuselage colour,
@@ -163,6 +172,20 @@ blue camo, red stars).
 三葉螺旋槳；P-51 泡艙、背鰭、入侵條紋、腹下散熱器、四葉
 螺旋槳；Su-27 長下垂機鼻、邊條翼、寬距雙發尾刺、高雙垂尾、
 藍迷彩紅星。
+
+Landing back at your own base without beating the final boss
+(manual or auto-land) shows PAUSE only, with no mission text;
+press P to take off again. Beating the final boss and landing to
+a stop shows MISSION SUCCESS +1000 and the screen stays PAUSE,
+prompting F5 to reload and restart, with no return to aircraft
+selection. Online, PAUSE stops only you; P2 keeps flying and is
+notified, and an F5 restart goes offline so you must reconnect.
+
+沒有擊落最後魔王、回到自己基地降落停穩（手動或自動降落都
+算）只顯示 PAUSE，不做任務達成描述，按 P 重新起飛。打完
+最後魔王降落停穩顯示「任務成功 +1000」，畫面 PAUSE 並提示
+按 F5 重新整理重啟遊戲，不回戰機選擇。連線時 PAUSE 只停
+自己，P2 繼續飛並收到通知；F5 重啟會離線，需重新連線。
 
 ## Thanks / 致謝
 
