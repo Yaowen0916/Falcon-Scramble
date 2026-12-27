@@ -204,3 +204,8 @@ Arcade Foundry、RetroRecomp 與 System 21 研究社群。只學概念，
 
 Afterburner flames follow throttle in four stages (none / lit / flame / full) on all three jets and jet bosses.
 後燃器火焰依油門分四段（無／微火／有火焰／全開），三主角機與噴射魔王一致。
+
+Performance pass: frustum culling, GPU instancing, transparency
+sorting, fixed-step interpolation and audio caps; gameplay unchanged.
+效能優化：視錐剔除、GPU instancing、透明排序、固定步插值與
+音訊上限；玩法規則不變。
