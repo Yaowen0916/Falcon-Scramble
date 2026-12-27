@@ -201,3 +201,6 @@ predecessor code is included.
 感謝啟發方法的 retro recomp 前輩：rusty-bin、m68krecomp、
 Arcade Foundry、RetroRecomp 與 System 21 研究社群。只學概念，
 未包含前輩程式碼。
+
+Afterburner flames follow throttle in four stages (none / lit / flame / full) on all three jets and jet bosses.
+後燃器火焰依油門分四段（無／微火／有火焰／全開），三主角機與噴射魔王一致。
