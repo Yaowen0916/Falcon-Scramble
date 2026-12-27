@@ -4,15 +4,17 @@ Original F-16 / F/A-18 / MiG-29 flight model game by JoeZ (Chang), web version.
 Play online: https://yaowen0916.github.io/Falcon-Scramble/
 
 The source is a single HTML file: `Falcon-Scramble.html`
-(cockpit artwork embedded; `docs/index.html` is the same file for
-GitHub Pages). Fictional aircraft and scenery, flat-polygon style.
+(cockpit artwork in external `cockpit-f16.svg` / `cockpit-f18.svg` /
+`cockpit-mig29.svg` beside it; `docs/index.html` is the same file for
+GitHub Pages, with the same artwork files beside it in `docs/`). Fictional aircraft and scenery, flat-polygon style.
 No Falcon game assets, ROMs, or original artwork are included.
 
 JoeZ（Chang）原創 F-16／F/A-18／MiG-29 飛行模型網頁遊戲。
 線上遊玩：https://yaowen0916.github.io/Falcon-Scramble/
 
-原始碼是單一 HTML 檔 `Falcon-Scramble.html`（座艙圖已嵌入，
-`docs/index.html` 為同一檔供 GitHub Pages）。虛構飛機與場景，
+原始碼是單一 HTML 檔 `Falcon-Scramble.html`（座艙圖為外連檔
+`cockpit-f16.svg`／`cockpit-f18.svg`／`cockpit-mig29.svg` 放在旁邊，
+`docs/index.html` 為同一檔供 GitHub Pages，座艙圖同樣放在 `docs/` 旁邊）。虛構飛機與場景，
 平面多邊形風格。未包含 Falcon 遊戲資產、ROM 或原版美術。
 
 ## Aircraft / 選機
@@ -204,3 +206,8 @@ Arcade Foundry、RetroRecomp 與 System 21 研究社群。只學概念，
 
 Afterburner flames follow throttle in four stages (none / lit / flame / full) on all three jets and jet bosses.
 後燃器火焰依油門分四段（無／微火／有火焰／全開），三主角機與噴射魔王一致。
+
+Performance pass: frustum culling, GPU instancing, transparency
+sorting, fixed-step interpolation and audio caps; gameplay unchanged.
+效能優化：視錐剔除、GPU instancing、透明排序、固定步插值與
+音訊上限；玩法規則不變。
